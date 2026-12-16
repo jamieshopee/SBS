@@ -18,6 +18,7 @@ import {
 
 const EDITOR_CSS_URL = new URL("../css/product-composition-editor.css", import.meta.url);
 let editorCssPromise = null;
+const COMPOSITION_ASPECT_RATIO = COMPOSITION_SIZE.width / COMPOSITION_SIZE.height;
 
 function ensureEditorCss() {
   if (editorCssPromise) return editorCssPromise;
@@ -37,6 +38,10 @@ function ensureEditorCss() {
 
 function clone(value) { return structuredClone(value); }
 function finite(value) { return Number.isFinite(value); }
+
+function isTiffDataUrl(dataUrl) {
+  return /^data:image\/tiff(?:;|,)/i.test(dataUrl);
+}
 
 function compositionSources(items) {
   return items.map((item) => ({
@@ -315,6 +320,7 @@ export async function openProductCompositionEditor({
 
   const canvas = modal.querySelector("[data-editor-canvas]");
   const overlay = modal.querySelector("[data-editor-overlay]");
+  const main = modal.querySelector(".sbs-product-editor-main");
   const stage = modal.querySelector("[data-editor-stage]");
   const list = modal.querySelector("[data-editor-list]");
   const status = modal.querySelector("[data-editor-status]");
@@ -324,6 +330,9 @@ export async function openProductCompositionEditor({
   const fileInput = modal.querySelector("[data-editor-file]");
   const canvasContext = canvas.getContext("2d");
   const overlayContext = overlay.getContext("2d");
+  const thumbnailUrls = new Map();
+  const thumbnailPromises = new Map();
+  let stageResizeObserver;
   let selectedIds = new Set();
   let groupMode = false;
   let undoStack = [];
@@ -334,6 +343,44 @@ export async function openProductCompositionEditor({
   let dragState = null;
   let resolveClosed;
   const closedPromise = new Promise((resolve) => { resolveClosed = resolve; });
+
+  function resizeStage() {
+    const mainStyle = getComputedStyle(main);
+    const paddingX = parseFloat(mainStyle.paddingLeft) + parseFloat(mainStyle.paddingRight);
+    const availableWidth = Math.max(0, main.clientWidth - paddingX);
+    const rows = mainStyle.gridTemplateRows.split(" ");
+    const availableHeight = Math.max(0, parseFloat(rows[0]) || stage.clientHeight);
+    const width = Math.min(COMPOSITION_SIZE.width, availableWidth, availableHeight * COMPOSITION_ASPECT_RATIO);
+    const height = width / COMPOSITION_ASPECT_RATIO;
+    if (width > 0 && height > 0) {
+      stage.style.width = `${width}px`;
+      stage.style.height = `${height}px`;
+    }
+  }
+
+  function createTiffThumbnail(item) {
+    if (!isTiffDataUrl(item.dataUrl)) return Promise.resolve(item.dataUrl);
+    if (thumbnailUrls.has(item.dataUrl)) return Promise.resolve(thumbnailUrls.get(item.dataUrl));
+    if (thumbnailPromises.has(item.dataUrl)) return thumbnailPromises.get(item.dataUrl);
+    const promise = decodeProductImageDataUrl(item.dataUrl).then((decoded) => new Promise((resolve, reject) => {
+      const canvas = document.createElement("canvas");
+      const maxEdge = 128;
+      const scale = Math.min(1, maxEdge / Math.max(decoded.intrinsicWidth, decoded.intrinsicHeight));
+      canvas.width = Math.max(1, Math.round(decoded.intrinsicWidth * scale));
+      canvas.height = Math.max(1, Math.round(decoded.intrinsicHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) { reject(new Error("無法建立 TIFF 縮圖 Canvas。")); return; }
+      context.drawImage(decoded.image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) { reject(new Error("TIFF 縮圖建立失敗。")); return; }
+        const url = URL.createObjectURL(blob);
+        thumbnailUrls.set(item.dataUrl, url);
+        resolve(url);
+      }, "image/png");
+    })).finally(() => thumbnailPromises.delete(item.dataUrl));
+    thumbnailPromises.set(item.dataUrl, promise);
+    return promise;
+  }
 
   function setStatus(message) { status.textContent = message; }
   function pushHistory(previous) {
@@ -367,7 +414,12 @@ export async function openProductCompositionEditor({
       grip.className = "sbs-editor-grip";
       grip.setAttribute("aria-hidden", "true");
       grip.title = "拖曳調整圖層順序";
-      const thumb = document.createElement("img"); thumb.src = item.dataUrl; thumb.alt = "";
+      const thumb = document.createElement("img"); thumb.alt = "";
+      createTiffThumbnail(item).then((src) => {
+        if (thumb.isConnected) thumb.src = src;
+      }).catch(() => {
+        if (thumb.isConnected) thumb.removeAttribute("src");
+      });
       const name = document.createElement("span"); name.textContent = item.sourceName || item.id;
       const select = document.createElement("button"); select.type = "button"; select.textContent = "選取"; select.setAttribute("aria-label", `選取 ${item.sourceName || item.id}`);
       const replace = document.createElement("button"); replace.type = "button"; replace.textContent = "替換"; replace.setAttribute("aria-label", `替換 ${item.sourceName || item.id}`);
@@ -541,6 +593,9 @@ export async function openProductCompositionEditor({
   function close(commit) {
     if (closed) return; closed = true;
     document.removeEventListener("keydown", handleKeydown);
+    window.removeEventListener("resize", resizeStage);
+    stageResizeObserver?.disconnect();
+    thumbnailUrls.forEach((url) => URL.revokeObjectURL(url));
     clearDragState();
     if (commit) { try { const valid = validateComposition(clone(draft)); onConfirm?.(valid); } catch (error) { closed = false; setStatus(error.message); return; } }
     modal.remove();
@@ -562,6 +617,10 @@ export async function openProductCompositionEditor({
   });
   document.addEventListener("keydown", handleKeydown);
   modal.addEventListener("click", (event) => { if (event.target === modal) close(false); });
+  resizeStage();
+  stageResizeObserver = new ResizeObserver(resizeStage);
+  stageResizeObserver.observe(main);
+  window.addEventListener("resize", resizeStage);
   renderList(); await render();
   modal.querySelector('[data-editor-action="cancel"]').focus();
   return { close: () => close(false), confirm: () => close(true), closed: closedPromise, getDraft: () => clone(draft) };
