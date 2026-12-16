@@ -9,6 +9,7 @@ import {
   getEffectiveSize,
   getRotatedBounds,
   isItemWithinComposition,
+  normalizeCompositionSize,
   validateComposition
 } from "./product-composition.js";
 import {
@@ -18,7 +19,6 @@ import {
 
 const EDITOR_CSS_URL = new URL("../css/product-composition-editor.css", import.meta.url);
 let editorCssPromise = null;
-const COMPOSITION_ASPECT_RATIO = COMPOSITION_SIZE.width / COMPOSITION_SIZE.height;
 
 function ensureEditorCss() {
   if (editorCssPromise) return editorCssPromise;
@@ -88,40 +88,40 @@ function groupBounds(items) {
     centerX: (minX + maxX) / 2, centerY: (minY + maxY) / 2 };
 }
 
-function constrainItem(item) {
+function constrainItem(item, compositionSize = COMPOSITION_SIZE) {
   const next = { ...item };
   const bounds = itemBounds(next);
-  if (bounds.width > COMPOSITION_SIZE.width || bounds.height > COMPOSITION_SIZE.height) {
-    const shrink = Math.min(COMPOSITION_SIZE.width / bounds.width, COMPOSITION_SIZE.height / bounds.height);
+  if (bounds.width > compositionSize.width || bounds.height > compositionSize.height) {
+    const shrink = Math.min(compositionSize.width / bounds.width, compositionSize.height / bounds.height);
     next.scale *= shrink;
   }
   const adjusted = itemBounds(next);
-  next.x += Math.max(0, -adjusted.x) - Math.max(0, adjusted.x + adjusted.width - COMPOSITION_SIZE.width);
-  next.y += Math.max(0, -adjusted.y) - Math.max(0, adjusted.y + adjusted.height - COMPOSITION_SIZE.height);
+  next.x += Math.max(0, -adjusted.x) - Math.max(0, adjusted.x + adjusted.width - compositionSize.width);
+  next.y += Math.max(0, -adjusted.y) - Math.max(0, adjusted.y + adjusted.height - compositionSize.height);
   return next;
 }
 
-function compositionWithin(items) {
-  return items.every((item) => isItemWithinComposition(item));
+function compositionWithin(items, compositionSize = COMPOSITION_SIZE) {
+  return items.every((item) => isItemWithinComposition(item, compositionSize));
 }
 
-function constrainScale(item, targetScale) {
+function constrainScale(item, targetScale, compositionSize = COMPOSITION_SIZE) {
   let candidate = { ...item, scale: Math.max(0.0001, targetScale) };
-  if (isItemWithinComposition(candidate)) return candidate;
+  if (isItemWithinComposition(candidate, compositionSize)) return candidate;
   let low = 0.0001;
   let high = candidate.scale;
   for (let i = 0; i < 24; i += 1) {
     const mid = (low + high) / 2;
     const test = { ...item, scale: mid };
-    if (isItemWithinComposition(test)) low = mid;
+    if (isItemWithinComposition(test, compositionSize)) low = mid;
     else high = mid;
   }
   return { ...item, scale: low };
 }
 
-function clampRotation(item, targetRotation) {
+function clampRotation(item, targetRotation, compositionSize = COMPOSITION_SIZE) {
   const direct = { ...item, rotation: targetRotation };
-  if (isItemWithinComposition(direct)) return direct;
+  if (isItemWithinComposition(direct, compositionSize)) return direct;
   const start = item.rotation;
   let low = 0;
   let high = 1;
@@ -129,27 +129,27 @@ function clampRotation(item, targetRotation) {
   for (let i = 0; i < 24; i += 1) {
     const mid = (low + high) / 2;
     const test = { ...item, rotation: start + (targetRotation - start) * mid };
-    if (isItemWithinComposition(test)) low = mid;
+    if (isItemWithinComposition(test, compositionSize)) low = mid;
     else high = mid;
   }
   return { ...item, rotation: start + (targetRotation - start) * low * direction / direction };
 }
 
-function constrainGroupMove(items, dx, dy) {
+function constrainGroupMove(items, dx, dy, compositionSize = COMPOSITION_SIZE) {
   let next = items.map((item) => ({ ...item, x: item.x + dx, y: item.y + dy }));
-  if (compositionWithin(next)) return next;
+  if (compositionWithin(next, compositionSize)) return next;
   let low = 0;
   let high = 1;
   for (let i = 0; i < 24; i += 1) {
     const mid = (low + high) / 2;
     const candidate = items.map((item) => ({ ...item, x: item.x + dx * mid, y: item.y + dy * mid }));
-    if (compositionWithin(candidate)) low = mid;
+    if (compositionWithin(candidate, compositionSize)) low = mid;
     else high = mid;
   }
   return items.map((item) => ({ ...item, x: item.x + dx * low, y: item.y + dy * low }));
 }
 
-function constrainGroupScale(items, factor, center) {
+function constrainGroupScale(items, factor, center, compositionSize = COMPOSITION_SIZE) {
   const make = (amount) => items.map((item) => ({
     ...item,
     x: center.x + (item.x - center.x) * amount,
@@ -157,12 +157,12 @@ function constrainGroupScale(items, factor, center) {
     scale: item.scale * amount
   }));
   let next = make(factor);
-  if (compositionWithin(next)) return next;
+  if (compositionWithin(next, compositionSize)) return next;
   let low = 0.0001;
   let high = Math.max(1, factor);
   for (let i = 0; i < 24; i += 1) {
     const mid = (low + high) / 2;
-    if (compositionWithin(make(mid))) low = mid;
+    if (compositionWithin(make(mid), compositionSize)) low = mid;
     else high = mid;
   }
   return make(low);
@@ -195,27 +195,27 @@ async function sourceFromFile(file) {
   };
 }
 
-function fitNewItem(source, items) {
+function fitNewItem(source, items, compositionSize = COMPOSITION_SIZE) {
   const maxDimension = Math.max(source.alphaBounds.width, source.alphaBounds.height);
   const scale = Math.min(1, 240 / maxDimension);
   const next = {
     ...source,
-    x: COMPOSITION_SIZE.width / 2,
-    y: COMPOSITION_SIZE.height / 2,
+    x: compositionSize.width / 2,
+    y: compositionSize.height / 2,
     scale,
     rotation: 0,
     zIndex: items.length ? Math.max(...items.map((item) => item.zIndex)) + 1 : 0
   };
-  return constrainScale(next, next.scale);
+  return constrainScale(next, next.scale, compositionSize);
 }
 
-function createEmptyComposition() {
-  return { width: COMPOSITION_SIZE.width, height: COMPOSITION_SIZE.height, items: [] };
+function createEmptyComposition(compositionSize = COMPOSITION_SIZE) {
+  return { width: compositionSize.width, height: compositionSize.height, items: [] };
 }
 
-async function initialDraft(initialComposition, legacyProductImage) {
+async function initialDraft(initialComposition, legacyProductImage, compositionSize = COMPOSITION_SIZE) {
   if (initialComposition !== null && initialComposition !== undefined) {
-    return validateComposition(clone(initialComposition));
+    return validateComposition(clone(initialComposition), compositionSize);
   }
   if (legacyProductImage?.dataUrl) {
     const decoded = await decodeProductImageDataUrl(legacyProductImage.dataUrl);
@@ -226,19 +226,19 @@ async function initialDraft(initialComposition, legacyProductImage) {
       intrinsicWidth: decoded.intrinsicWidth,
       intrinsicHeight: decoded.intrinsicHeight,
       alphaBounds: decoded.alphaBounds
-    }]);
+    }], { size: compositionSize });
   }
-  return createEmptyComposition();
+  return createEmptyComposition(compositionSize);
 }
 
-function drawCheckerboard(context) {
+function drawCheckerboard(context, compositionSize = COMPOSITION_SIZE) {
   const size = 16;
-  context.clearRect(0, 0, COMPOSITION_SIZE.width, COMPOSITION_SIZE.height);
+  context.clearRect(0, 0, compositionSize.width, compositionSize.height);
   context.fillStyle = "#263239";
-  context.fillRect(0, 0, COMPOSITION_SIZE.width, COMPOSITION_SIZE.height);
+  context.fillRect(0, 0, compositionSize.width, compositionSize.height);
   context.fillStyle = "#303d44";
-  for (let y = 0; y < COMPOSITION_SIZE.height; y += size) {
-    for (let x = 0; x < COMPOSITION_SIZE.width; x += size) {
+  for (let y = 0; y < compositionSize.height; y += size) {
+    for (let x = 0; x < compositionSize.width; x += size) {
       if ((x / size + y / size) % 2 === 0) context.fillRect(x, y, size, size);
     }
   }
@@ -247,10 +247,12 @@ function drawCheckerboard(context) {
 export async function openProductCompositionEditor({
   initialComposition = null,
   legacyProductImage = null,
+  compositionSize = COMPOSITION_SIZE,
   onConfirm
 } = {}) {
+  const effectiveCompositionSize = normalizeCompositionSize(compositionSize);
   await ensureEditorCss();
-  const draft = await initialDraft(initialComposition, legacyProductImage);
+  const draft = await initialDraft(initialComposition, legacyProductImage, effectiveCompositionSize);
   const modal = document.createElement("section");
   modal.className = "sbs-product-editor-modal";
   modal.setAttribute("role", "dialog");
@@ -269,8 +271,8 @@ export async function openProductCompositionEditor({
       <div class="sbs-product-editor-body">
         <div class="sbs-product-editor-main">
           <div class="sbs-editor-stage" data-editor-stage>
-            <canvas data-editor-canvas width="760" height="527"></canvas>
-            <canvas class="sbs-editor-overlay" data-editor-overlay width="760" height="527"></canvas>
+            <canvas data-editor-canvas width="${effectiveCompositionSize.width}" height="${effectiveCompositionSize.height}"></canvas>
+            <canvas class="sbs-editor-overlay" data-editor-overlay width="${effectiveCompositionSize.width}" height="${effectiveCompositionSize.height}"></canvas>
           </div>
           <p class="sbs-editor-help">拖曳商品移動；四角控制點等比例縮放；上方控制點旋轉。可重疊商品。</p>
           <p class="sbs-editor-status" data-editor-status role="status" aria-live="polite"></p>
@@ -350,9 +352,11 @@ export async function openProductCompositionEditor({
     const availableWidth = Math.max(0, main.clientWidth - paddingX);
     const rows = mainStyle.gridTemplateRows.split(" ");
     const availableHeight = Math.max(0, parseFloat(rows[0]) || stage.clientHeight);
-    const width = Math.min(COMPOSITION_SIZE.width, availableWidth, availableHeight * COMPOSITION_ASPECT_RATIO);
-    const height = width / COMPOSITION_ASPECT_RATIO;
+    const aspectRatio = effectiveCompositionSize.width / effectiveCompositionSize.height;
+    const width = Math.min(effectiveCompositionSize.width, availableWidth, availableHeight * aspectRatio);
+    const height = width / aspectRatio;
     if (width > 0 && height > 0) {
+      stage.style.aspectRatio = `${effectiveCompositionSize.width} / ${effectiveCompositionSize.height}`;
       stage.style.width = `${width}px`;
       stage.style.height = `${height}px`;
     }
@@ -463,7 +467,7 @@ export async function openProductCompositionEditor({
     indicator.hidden = false;
   }
   function drawOverlay() {
-    overlayContext.clearRect(0, 0, COMPOSITION_SIZE.width, COMPOSITION_SIZE.height);
+    overlayContext.clearRect(0, 0, effectiveCompositionSize.width, effectiveCompositionSize.height);
     overlayContext.save(); overlayContext.lineWidth = 1.5; overlayContext.setLineDash([6, 5]); overlayContext.strokeStyle = "rgba(238,77,45,.8)";
     if ([...selectedIds].some((id) => draft.items.some((item) => item.id === id))) {
       const chosen = draft.items.filter((item) => selectedIds.has(item.id));
@@ -482,20 +486,20 @@ export async function openProductCompositionEditor({
       });
       const center = group ?? { centerX: chosen[0]?.x, centerY: chosen[0]?.y };
       overlayContext.setLineDash([3, 5]); overlayContext.strokeStyle = "rgba(255,195,60,.9)";
-      if (Math.abs(center.centerX - COMPOSITION_SIZE.width / 2) <= DEFAULT_SNAP_THRESHOLD) { overlayContext.beginPath(); overlayContext.moveTo(COMPOSITION_SIZE.width / 2, 0); overlayContext.lineTo(COMPOSITION_SIZE.width / 2, COMPOSITION_SIZE.height); overlayContext.stroke(); }
-      if (Math.abs(center.centerY - COMPOSITION_SIZE.height / 2) <= DEFAULT_SNAP_THRESHOLD) { overlayContext.beginPath(); overlayContext.moveTo(0, COMPOSITION_SIZE.height / 2); overlayContext.lineTo(COMPOSITION_SIZE.width, COMPOSITION_SIZE.height / 2); overlayContext.stroke(); }
+      if (Math.abs(center.centerX - effectiveCompositionSize.width / 2) <= DEFAULT_SNAP_THRESHOLD) { overlayContext.beginPath(); overlayContext.moveTo(effectiveCompositionSize.width / 2, 0); overlayContext.lineTo(effectiveCompositionSize.width / 2, effectiveCompositionSize.height); overlayContext.stroke(); }
+      if (Math.abs(center.centerY - effectiveCompositionSize.height / 2) <= DEFAULT_SNAP_THRESHOLD) { overlayContext.beginPath(); overlayContext.moveTo(0, effectiveCompositionSize.height / 2); overlayContext.lineTo(effectiveCompositionSize.width, effectiveCompositionSize.height / 2); overlayContext.stroke(); }
     }
     overlayContext.restore();
   }
   async function render() {
     const token = ++renderToken;
-    drawCheckerboard(canvasContext);
+    drawCheckerboard(canvasContext, effectiveCompositionSize);
     try {
-      await renderProductComposition(canvasContext, draft, { x: 0, y: 0, width: COMPOSITION_SIZE.width, height: COMPOSITION_SIZE.height });
+      await renderProductComposition(canvasContext, draft, { x: 0, y: 0, width: effectiveCompositionSize.width, height: effectiveCompositionSize.height }, { compositionSize: effectiveCompositionSize });
       if (token === renderToken) drawOverlay();
     } catch (error) { if (token === renderToken) setStatus(error.message); }
   }
-  function pointerPoint(event) { const rect = overlay.getBoundingClientRect(); return { x: (event.clientX - rect.left) * COMPOSITION_SIZE.width / rect.width, y: (event.clientY - rect.top) * COMPOSITION_SIZE.height / rect.height }; }
+  function pointerPoint(event) { const rect = overlay.getBoundingClientRect(); return { x: (event.clientX - rect.left) * effectiveCompositionSize.width / rect.width, y: (event.clientY - rect.top) * effectiveCompositionSize.height / rect.height }; }
   function hitItem(point) {
     return [...draft.items].sort((a, b) => b.zIndex - a.zIndex).find((item) => {
       const dx = point.x - item.x; const dy = point.y - item.y; const cos = Math.cos(-item.rotation); const sin = Math.sin(-item.rotation); const x = dx * cos - dy * sin; const y = dx * sin + dy * cos; const size = getEffectiveSize(item); return Math.abs(x) <= size.width / 2 && Math.abs(y) <= size.height / 2;
@@ -526,18 +530,18 @@ export async function openProductCompositionEditor({
   overlay.addEventListener("pointermove", (event) => {
     if (!gesture) return; const point = pointerPoint(event); const before = gesture.before;
     if (gesture.mode === "move") {
-      const dx = point.x - gesture.startPoint.x; const dy = point.y - gesture.startPoint.y; const moved = constrainGroupMove(gesture.startItems, dx, dy); moved.forEach((item) => { item.x = snap(item.x, COMPOSITION_SIZE.width / 2); item.y = snap(item.y, COMPOSITION_SIZE.height / 2); });
+      const dx = point.x - gesture.startPoint.x; const dy = point.y - gesture.startPoint.y; const moved = constrainGroupMove(gesture.startItems, dx, dy, effectiveCompositionSize); moved.forEach((item) => { item.x = snap(item.x, effectiveCompositionSize.width / 2); item.y = snap(item.y, effectiveCompositionSize.height / 2); });
       draft.items = draft.items.map((item) => moved.find((candidate) => candidate.id === item.id) ?? item);
     } else if (gesture.mode === "scale") {
       const factor = Math.hypot(point.x - gesture.center.centerX, point.y - gesture.center.centerY) / Math.max(1, Math.hypot(gesture.startPoint.x - gesture.center.centerX, gesture.startPoint.y - gesture.center.centerY));
-      const scaled = gesture.startItems.length > 1 ? constrainGroupScale(gesture.startItems, factor, gesture.center) : [constrainScale(gesture.item, gesture.item.scale * factor)];
+      const scaled = gesture.startItems.length > 1 ? constrainGroupScale(gesture.startItems, factor, gesture.center, effectiveCompositionSize) : [constrainScale(gesture.item, gesture.item.scale * factor, effectiveCompositionSize)];
       draft.items = draft.items.map((item) => scaled.find((candidate) => candidate.id === item.id) ?? item);
     } else {
       const angle = Math.atan2(point.y - gesture.item.y, point.x - gesture.item.x) - gesture.anchorAngle;
-      const rotated = clampRotation(gesture.item, angle);
+      const rotated = clampRotation(gesture.item, angle, effectiveCompositionSize);
       draft.items = draft.items.map((item) => item.id === gesture.item.id ? rotated : item);
     }
-    if (!compositionWithin(draft.items)) draft.items = before.items;
+    if (!compositionWithin(draft.items, effectiveCompositionSize)) draft.items = before.items;
     render();
   });
   function finishGesture() { if (!gesture) return; const before = gesture.before; const changed = JSON.stringify(before) !== JSON.stringify(draft); if (changed) pushHistory(before); gesture = null; renderList(); }
@@ -549,8 +553,8 @@ export async function openProductCompositionEditor({
     try {
       const sources = []; for (const file of incoming) sources.push(await sourceFromFile(file));
       const before = clone(draft);
-      if (draft.items.length === 0) draft.items = autoArrangeProducts(sources).items;
-      else draft.items.push(...sources.map((source) => fitNewItem(source, draft.items)));
+      if (draft.items.length === 0) draft.items = autoArrangeProducts(sources, { size: effectiveCompositionSize }).items;
+      else draft.items.push(...sources.map((source) => fitNewItem(source, draft.items, effectiveCompositionSize)));
       pushHistory(before); selectedIds = new Set(sources.map((source) => source.id)); setStatus(`已加入 ${sources.length} 張商品圖片。`); renderList(); render();
     } catch (error) { setStatus(error.message); }
   }
@@ -559,7 +563,7 @@ export async function openProductCompositionEditor({
     const input = document.createElement("input"); input.type = "file"; input.accept = "image/png,image/jpeg,image/webp,image/tiff,.tif,.tiff";
     input.addEventListener("change", async () => { const file = input.files?.[0]; if (!file) return; try {
       const source = await sourceFromFile(file); const before = clone(draft); const oldSize = getEffectiveSize(target); const scale = Math.min(oldSize.width / source.alphaBounds.width, oldSize.height / source.alphaBounds.height);
-      const replacement = constrainScale({ ...source, id: target.id, x: target.x, y: target.y, rotation: target.rotation, zIndex: target.zIndex, scale }, scale);
+      const replacement = constrainScale({ ...source, id: target.id, x: target.x, y: target.y, rotation: target.rotation, zIndex: target.zIndex, scale }, scale, effectiveCompositionSize);
       draft.items = draft.items.map((item) => item.id === id ? replacement : item); pushHistory(before); setStatus(`已替換：${file.name}`); renderList(); render();
     } catch (error) { setStatus(error.message); } }, { once: true }); input.click();
   }
@@ -579,7 +583,7 @@ export async function openProductCompositionEditor({
     draft.items = displayed;
     pushHistory(before); renderList(); render();
   }
-  function reset() { const before = clone(draft); draft.items = draft.items.length ? autoArrangeProducts(compositionSources(draft.items), { gap: DEFAULT_COMPOSITION_GAP }).items : []; pushHistory(before); selectedIds.clear(); setStatus("已恢復目前商品的初始排列。"); renderList(); render(); }
+  function reset() { const before = clone(draft); draft.items = draft.items.length ? autoArrangeProducts(compositionSources(draft.items), { size: effectiveCompositionSize, gap: DEFAULT_COMPOSITION_GAP }).items : []; pushHistory(before); selectedIds.clear(); setStatus("已恢復目前商品的初始排列。"); renderList(); render(); }
   function undo() { if (!undoStack.length) return false; redoStack.push(clone(draft)); const previous = undoStack.pop(); draft.width = previous.width; draft.height = previous.height; draft.items = previous.items; selectedIds.clear(); renderList(); render(); return true; }
   function redo() { if (!redoStack.length) return false; undoStack.push(clone(draft)); const next = redoStack.pop(); draft.width = next.width; draft.height = next.height; draft.items = next.items; selectedIds.clear(); renderList(); render(); return true; }
   function handleKeydown(event) {
@@ -597,7 +601,7 @@ export async function openProductCompositionEditor({
     stageResizeObserver?.disconnect();
     thumbnailUrls.forEach((url) => URL.revokeObjectURL(url));
     clearDragState();
-    if (commit) { try { const valid = validateComposition(clone(draft)); onConfirm?.(valid); } catch (error) { closed = false; setStatus(error.message); return; } }
+    if (commit) { try { const valid = validateComposition(clone(draft), effectiveCompositionSize); onConfirm?.(valid); } catch (error) { closed = false; setStatus(error.message); return; } }
     modal.remove();
     resolveClosed({ committed: commit });
   }

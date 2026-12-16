@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple OM — 01_Ad2_Bottomstory 校稿 Viewer</title>
+  <link rel="stylesheet" href="../../shared/css/online-bn.css">
+  <link rel="stylesheet" href="../../shared/css/product-composition-editor.css">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; --accent:#ee4d2d; --text-primary:#f3f8f7; --text-tertiary:rgb(235 242 241 / 76%); }
+    * { box-sizing:border-box; } [hidden] { display:none !important; } html,body { height:100%; margin:0; background:#080d0f; color:var(--text-primary); }
+    .om-shell { height:100vh; display:grid; grid-template-rows:auto minmax(0,1fr); }
+    .om-bar { padding:12px 18px; border-bottom:1px dashed var(--accent); font-size:13px; }
+    .om-bar strong { color:var(--accent); margin-right:24px; } .om-bar label { margin-right:16px; }
+    .om-status { margin:8px 0 0; color:var(--text-tertiary); font-size:12px; } .om-status.is-error { color:var(--accent); }
+    .om-columns { min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; }
+    .om-preview { min-width:0; min-height:0; display:grid; place-items:center; padding:32px; overflow:hidden; }
+    .om-controls { min-height:0; overflow:auto; padding:16px 18px; border-left:1px solid rgb(255 255 255 / 12%); background:rgb(10 16 18 / 78%); }
+    .om-canvas-wrap { position:relative; display:inline-block; line-height:0; }
+    .om-canvas-wrap .obn-preview-canvas { position:relative; z-index:1; }
+    .om-overlay { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; }
+  </style>
+</head>
+<body>
+  <main class="om-shell">
+    <header class="om-bar">
+      <strong>Apple OM｜01_Ad2_Bottomstory 校稿</strong>
+      <label><input type="checkbox" data-om-overlay> 顯示對位圖</label>
+      <label>透明度 <input type="range" data-om-opacity min="10" max="90" value="50"></label>
+      <p class="om-status" data-om-status></p>
+    </header>
+    <div class="om-columns"><section class="om-preview" data-om-preview></section><aside class="om-controls" data-om-controls></aside></div>
+  </main>
+  <script type="module" src="../js/om-ad2.js"></script>
+</body>
+</html>

@@ -6,6 +6,13 @@ export const MAX_COMPOSITION_ITEMS = 3;
 export const DEFAULT_COMPOSITION_GAP = 20;
 export const DEFAULT_SNAP_THRESHOLD = 5;
 
+export function normalizeCompositionSize(size = COMPOSITION_SIZE) {
+  if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height) || size.width <= 0 || size.height <= 0) {
+    throw new ProductCompositionError("商品構圖基準尺寸必須是正的有限數值。");
+  }
+  return Object.freeze({ width: size.width, height: size.height });
+}
+
 export class ProductCompositionError extends Error {
   constructor(message) {
     super(message);
@@ -192,25 +199,27 @@ export function autoArrangeProducts(sources, {
   return validateComposition(composition, size);
 }
 
-export function mapCompositionToBox(composition, box) {
-  validateComposition(composition);
-  const scale = Math.min(box.width / COMPOSITION_SIZE.width, box.height / COMPOSITION_SIZE.height);
+export function mapCompositionToBox(composition, box, size = COMPOSITION_SIZE) {
+  const compositionSize = normalizeCompositionSize(size);
+  validateComposition(composition, compositionSize);
+  const scale = Math.min(box.width / compositionSize.width, box.height / compositionSize.height);
   return Object.freeze({
     scale,
-    x: box.x + (box.width - COMPOSITION_SIZE.width * scale) / 2,
-    y: box.y + (box.height - COMPOSITION_SIZE.height * scale) / 2,
-    width: COMPOSITION_SIZE.width * scale,
-    height: COMPOSITION_SIZE.height * scale
+    x: box.x + (box.width - compositionSize.width * scale) / 2,
+    y: box.y + (box.height - compositionSize.height * scale) / 2,
+    width: compositionSize.width * scale,
+    height: compositionSize.height * scale
   });
 }
 
 // 以原始置入框為 100% 基準，計算商品構圖在指定最大範圍內可安全放大的上限。
 // 位置與旋轉均沿用 composition state；只計算整組等比例縮放後的 AABB。
-export function getCompositionScaleLimit(composition, box, maxBox) {
-  const valid = validateComposition(composition);
-  const mapping = mapCompositionToBox(valid, box);
-  const centerX = COMPOSITION_SIZE.width / 2;
-  const centerY = COMPOSITION_SIZE.height / 2;
+export function getCompositionScaleLimit(composition, box, maxBox, size = COMPOSITION_SIZE) {
+  const compositionSize = normalizeCompositionSize(size);
+  const valid = validateComposition(composition, compositionSize);
+  const mapping = mapCompositionToBox(valid, box, compositionSize);
+  const centerX = compositionSize.width / 2;
+  const centerY = compositionSize.height / 2;
   const maxHalfWidth = maxBox.width / (2 * mapping.scale);
   const maxHalfHeight = maxBox.height / (2 * mapping.scale);
   let limit = Infinity;

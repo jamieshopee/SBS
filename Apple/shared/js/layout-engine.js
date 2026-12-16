@@ -586,7 +586,8 @@ export async function renderLayout({ ctx, layout, styleId, state }) {
     const scaling = layout.productImage.scaling;
     await renderProductComposition(ctx, state.productComposition, layout.productImage.box, {
       scale: scaling ? state.productScale ?? 1 : 1,
-      clipBox: scaling?.maxBox ?? layout.productImage.box
+      clipBox: scaling?.maxBox ?? layout.productImage.box,
+      compositionSize: layout.productImage.compositionSize
     });
   } else if (layout.productImage !== undefined && state.productImage?.dataUrl) {
     const productImage = await loadImageDataUrl(state.productImage.dataUrl, `${layout.name} 商品圖片`);

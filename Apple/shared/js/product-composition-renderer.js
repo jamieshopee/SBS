@@ -4,7 +4,9 @@
 import {
   detectAlphaBounds,
   mapCompositionToBox,
+  COMPOSITION_SIZE,
   ProductCompositionError,
+  normalizeCompositionSize,
   validateComposition
 } from "./product-composition.js";
 import "../vendor/UTIF.js";
@@ -117,16 +119,18 @@ export async function decodeProductImageDataUrl(dataUrl) {
 
 export async function renderProductComposition(context, composition, box, {
   scale: compositionScale = 1,
-  clipBox = box
+  clipBox = box,
+  compositionSize = COMPOSITION_SIZE
 } = {}) {
-  const valid = validateComposition(composition);
-  const mapping = mapCompositionToBox(valid, box);
+  const effectiveCompositionSize = normalizeCompositionSize(compositionSize);
+  const valid = validateComposition(composition, effectiveCompositionSize);
+  const mapping = mapCompositionToBox(valid, box, effectiveCompositionSize);
   if (!Number.isFinite(compositionScale) || compositionScale <= 0) {
     throw new ProductCompositionError("商品構圖縮放比例無效。");
   }
   const ordered = [...valid.items].sort((a, b) => a.zIndex - b.zIndex);
-  const compositionCenterX = valid.width / 2;
-  const compositionCenterY = valid.height / 2;
+  const compositionCenterX = effectiveCompositionSize.width / 2;
+  const compositionCenterY = effectiveCompositionSize.height / 2;
   const mappedCenterX = mapping.x + compositionCenterX * mapping.scale;
   const mappedCenterY = mapping.y + compositionCenterY * mapping.scale;
 
