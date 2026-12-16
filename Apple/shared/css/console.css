@@ -25,7 +25,7 @@
 
 @font-face {
   font-family: "Shopee Noto Sans";
-  src: url("/fonts/ShopeeNotoSans(content)-Regular.woff2") format("woff2");
+  src: url("../../../fonts/ShopeeNotoSans(content)-Regular.woff2") format("woff2");
   font-display: block;
   font-style: normal;
   font-weight: 400;
@@ -33,7 +33,7 @@
 
 @font-face {
   font-family: "Shopee Noto Sans";
-  src: url("/fonts/ShopeeNotoSans(content)-Medium.woff2") format("woff2");
+  src: url("../../../fonts/ShopeeNotoSans(content)-Medium.woff2") format("woff2");
   font-display: block;
   font-style: normal;
   font-weight: 500;
@@ -41,7 +41,7 @@
 
 @font-face {
   font-family: "Shopee Noto Sans";
-  src: url("/fonts/ShopeeNotoSans(content)-Bold.woff2") format("woff2");
+  src: url("../../../fonts/ShopeeNotoSans(content)-Bold.woff2") format("woff2");
   font-display: block;
   font-style: normal;
   font-weight: 700;

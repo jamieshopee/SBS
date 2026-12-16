@@ -37,9 +37,9 @@ export const FONT_FAMILY = Object.freeze({
 });
 
 const FONT_SOURCE_URL = Object.freeze({
-  regular: new URL("/fonts/ShopeeNotoSans(content)-Regular.woff2", import.meta.url),
-  medium: new URL("/fonts/ShopeeNotoSans(content)-Medium.woff2", import.meta.url),
-  bold: new URL("/fonts/ShopeeNotoSans(content)-Bold.woff2", import.meta.url)
+  regular: new URL("../../../fonts/ShopeeNotoSans(content)-Regular.woff2", import.meta.url),
+  medium: new URL("../../../fonts/ShopeeNotoSans(content)-Medium.woff2", import.meta.url),
+  bold: new URL("../../../fonts/ShopeeNotoSans(content)-Bold.woff2", import.meta.url)
 });
 
 const FONT_TEST_TEXT = "取件最高抽百萬$1,000,000%";
