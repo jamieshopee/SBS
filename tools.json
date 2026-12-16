@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Apple - 曝光資源",
+    "path": "Apple/BN/console.html?item=online-bn&style=smart-locker"
+  },
+  {
+    "name": "Apple - OM",
+    "path": "Apple/OM/console.html",
+    "disabled": true
+  }
+]

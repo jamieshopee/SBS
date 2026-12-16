@@ -1,0 +1,484 @@
+/* ===========================================================================
+   SPX 開獎秀 — 線上／電子BN：01_DDcard BN 專屬樣式
+   ---------------------------------------------------------------------------
+   CSS isolation（Jamie 裁決）：
+     本檔禁止由 console.html 靜態 <link> 載入。
+     只在 online-bn mount 時由 js/online-bn.js 動態插入一次。
+     OM／直播不載入本檔。
+
+   Scope 規則：
+     所有選擇器一律位於 .obn-* 專屬 class 之下。
+     不得覆寫 body、.console-shell、.console-column、.column-body、
+     .preview-body 或任何既有共用 shell geometry。
+
+   顏色 token 以 var(--x, fallback) 書寫：在 console.html 內沿用 console.css
+   的 token；在 Manual Verification Viewer 內則退回 fallback 值。
+   =========================================================================== */
+
+/* --------------------------------------------------------------------------
+   左欄：版位清單（目前為 01_DDcard BN、02_Mall HBN）
+   -------------------------------------------------------------------------- */
+
+.obn-layout-button {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  color: var(--text-primary, #f3f8f7);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.obn-layout-button + .obn-layout-button {
+  margin-top: 8px;
+}
+
+.obn-layout-button[aria-current="true"] {
+  color: var(--accent, #ee4d2d);
+  border-color: var(--accent, #ee4d2d);
+  background: rgb(238 77 45 / 12%);
+  cursor: default;
+}
+
+.obn-layout-button:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 3px;
+}
+
+/* Active state already has its own accent border. Keep the keyboard focus
+   state accessible without stacking a second orange focus ring on it. */
+.obn-layout-button[aria-current="true"]:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .obn-layout-button:not([aria-current="true"]):hover {
+    border-color: rgb(238 77 45 / 45%);
+    background: rgb(255 255 255 / 10%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   中欄：Preview
+   canvas 的 pixel size 永遠是 531 × 792；這裡只設定 display size 的呈現外觀，
+   實際 width／height 由 js/preview.js 以 inline style 寫入。
+   -------------------------------------------------------------------------- */
+
+.obn-preview-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 45%);
+}
+
+.obn-preview-error {
+  max-width: 420px;
+  padding: 18px 20px;
+  border: 1px solid rgb(238 77 45 / 42%);
+  border-radius: 12px;
+  background: rgb(238 77 45 / 8%);
+  text-align: center;
+}
+
+.obn-preview-error-title {
+  margin: 0 0 8px;
+  color: var(--accent, #ee4d2d);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.obn-preview-error-detail {
+  margin: 0;
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   右欄：正式 controls
+   -------------------------------------------------------------------------- */
+
+.obn-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.obn-control-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4%);
+}
+
+.obn-control-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-primary, #f3f8f7);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.obn-collapsible-heading {
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+}
+
+.obn-collapsible-heading:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.obn-chevron {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-3px);
+}
+
+.obn-collapsible-content[hidden] {
+  display: none;
+}
+
+.obn-control-number {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  color: #fff;
+  background: var(--accent, #ee4d2d);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.obn-control-heading .obn-color-picker-only {
+  margin-left: auto;
+}
+
+.obn-control-status,
+.obn-logo-feedback {
+  margin: 0;
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.obn-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.obn-file-button,
+.obn-danger-button,
+.obn-primary-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 10px;
+  color: var(--text-primary, #f3f8f7);
+  background: rgb(255 255 255 / 7%);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.obn-file-button:hover,
+.obn-danger-button:hover,
+.obn-primary-button:hover {
+  border-color: var(--accent, #ee4d2d);
+}
+
+.obn-product-scale {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.obn-product-scale-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.obn-product-scale-slider {
+  width: 100%;
+  accent-color: var(--accent, #ee4d2d);
+}
+
+.obn-product-scale-reset {
+  width: 100%;
+}
+
+.obn-file-input:focus-visible + .obn-file-button,
+.obn-file-button:focus-visible,
+.obn-danger-button:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 2px;
+}
+
+.obn-danger-button {
+  border-color: rgb(238 77 45 / 45%);
+  color: var(--accent, #ee4d2d);
+  background: rgb(238 77 45 / 8%);
+}
+
+.obn-primary-button {
+  border-color: rgb(238 77 45 / 55%);
+  color: #fff;
+  background: #ee4d2d;
+}
+
+.obn-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.obn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.obn-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.obn-field-label {
+  color: var(--text-secondary, rgb(224 235 233 / 68%));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.obn-field-counter {
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.obn-text-color-row {
+  display: grid;
+  align-items: start;
+  gap: 6px 10px;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  padding: 10px 0;
+}
+
+.obn-text-color-row + .obn-text-color-row {
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.obn-text-color-row + .obn-shared-small2-row {
+  border-top-color: transparent;
+}
+
+.obn-text-color-row > .obn-field {
+  display: contents;
+}
+
+.obn-text-color-row .obn-field-head {
+  display: contents;
+}
+
+.obn-text-color-row .obn-field-label {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+
+.obn-text-color-row .obn-color-picker-only {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.obn-text-color-row .obn-text-input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.obn-text-color-row .obn-field-counter {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: start;
+}
+
+.obn-cta-colors {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.obn-cta-colors > .obn-field-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.obn-text-input {
+  width: 100%;
+  padding: 9px 11px;
+  color: var(--text-primary, #f3f8f7);
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 5%);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.obn-text-input:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 2px;
+}
+
+.obn-color-field {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 1fr auto auto;
+}
+
+.obn-color-input {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.obn-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.obn-color-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.obn-color-input::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.obn-color-input:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 2px;
+}
+
+.obn-color-picker-only {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+}
+
+.obn-color-readout {
+  min-width: 72px;
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.obn-logo-mode {
+  display: flex;
+  align-items: center;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.obn-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+.obn-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary, #f3f8f7);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.obn-radio input:focus-visible {
+  outline: 2px solid var(--accent, #ee4d2d);
+  outline-offset: 2px;
+}
+
+.obn-field-message {
+  margin: 4px 0 0;
+  color: var(--text-tertiary, rgb(235 242 241 / 76%));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.obn-field-message.is-error {
+  color: var(--accent, #ee4d2d);
+}
+

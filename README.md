@@ -1,0 +1,40 @@
+# SBS 生成器
+
+SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控制台、商品構圖編輯、工單匯入、Workspace JSON 與完整專案輸出架構，供 Apple 曝光資源等項目使用。
+
+## 目前狀態
+
+- Apple - 曝光資源（BN）已完成六個正式版位及人工驗收：DD Card BN、Mall HBN、C2C POPUP BN、IG限動、SCBN、AR。
+- 支援共用商品圖片構圖、個別商品變形、圖層排序、Undo／Redo、JSON 還原、ZIP 輸出、Excel 工單匯入與禁用詞檢查。
+- Apple - OM 尚未開發。首頁入口保留原外觀，但目前停用，不建立 `Apple/OM/`。
+- 原始 SPX 專案不屬於 SBS 執行依賴，且不得由 SBS 修改。
+
+## 本機啟動
+
+從 SBS 根目錄雙擊：
+
+[`啟動 SBS 生成器（Chrome）.command`](<./啟動 SBS 生成器（Chrome）.command>)
+
+正式控制台使用 `http://127.0.0.1:4179/`。獨立版位 Manual Verification Viewer 使用 Port `4178`，各版位啟動檔位於 [`Apple/BN/launch/`](./Apple/BN/launch/)。
+
+啟動檔會確認 Port 4179 是否已有 SBS Server；若是同一 SBS 根目錄則沿用，若為其他程序則停止並提示，避免誤開其他專案。
+
+## 基本操作
+
+1. 開啟 SBS 首頁。
+2. 選擇「Apple - 曝光資源」進入正式控制台。
+3. 由左側切換版位，或在中央 Preview 滾輪切換可見版位。
+4. 於右側編輯文字、顏色、Logo 模式與商品構圖。
+5. 可匯入符合契約的 Excel 工單或既有 SBS JSON。
+6. 確認文案沒有未處理禁用詞後，下載完整專案 ZIP。
+
+## 正式文件
+
+- [Architecture](./docs/Architecture.md)：SBS 根層、Apple 共用層與 BN 專屬層的架構及資料流。
+- [AI Handoff](./docs/AI-HANDOFF.md)：交接、修改範圍與驗證原則。
+- [Changelog](./docs/CHANGELOG.md)：SBS 建立後的主要功能與架構調整。
+- [Apple 曝光資源 BN 正式規格](./Apple/BN/docs/Apple_曝光資源BN_正式規格.md)：六個版位的現行實作規格。
+
+## 維護界線
+
+修改前先閱讀正式文件並檢查實際程式。未經 Jamie 授權，不修改原始 SPX、不建立 OM、不重構無關功能、不改變已驗收版位規格，也不執行 Git、Commit 或 Push。

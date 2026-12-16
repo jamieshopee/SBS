@@ -1,0 +1,109 @@
+# Apple 曝光資源 BN 正式規格
+
+## 1. 文件範圍
+
+本文件記錄 SBS `Apple/BN/` 目前六個正式版位、控制台操作、資料匯入、商品構圖與輸出契約。數值以目前 layout descriptor、共用 Renderer、Export config 及已驗收行為為準；對位圖只供 Viewer 校稿，不進正式輸出。
+
+內部 ID 與顯示／輸出名稱分離。左側欄可依 Excel 勾選結果重新編號，但不改變內部 ID、資料欄位、Renderer 或輸出檔名。
+
+## 2. 六個版位總表
+
+| 顯示／輸出名稱 | 內部 ID | Canvas | 格式 | 大小限制 |
+|---|---|---:|---|---:|
+| 01_DD Card BN (APP) | `01-ddcard-bn` | 531×792 | JPG | 245 KB |
+| 02_Mall HBN | `02-mall-hbn` | 1200×360 | JPG | 145 KB |
+| 03_C2C POPUP BN | `04-pop-up` | 580×720 | PNG | 245 KB |
+| 04_IG限動 | `05-ig` | 900×1600 | JPG | 450 KB |
+| 05_SCBN(商城 Collection) | `05-scbn` | 1200×200 | JPG | 60 KB |
+| 06_AR | `06-ar` | 100×100 | JPG | 不限 |
+
+Descriptor 檔案位於 `Apple/BN/js/layout-01-ddcard-bn.js` 至 `layout-06-ar.js`。正式輸出契約位於 `Apple/BN/js/export-config.js`。
+
+## 3. 版位規格
+
+### 3.1 01_DD Card BN (APP)
+
+- Canvas：531×792；背景由 style default `#0f3562` 填滿。
+- Logo：`Apple/shared/assets/Apple 授權經銷商_黑.png`／`_白.png`，Canvas box `x=35,y=103,w=457,h=50`，contain、等比、置中。
+- 文字：主標 `ShopeeNotoSans(content)-Medium`，40pt Photoshop／30pt Canvas，box `90,170,351,37`，上限 8；副標 Bold，60pt／45pt，box `43,221,445,57`，上限 7；小字 Medium，24pt／18pt，box `43,296,445,22`，上限 14。
+- 商品區域：`x=37,y=339,w=456,h=315`，共用 760×527 構圖 contain 映射。
+- CTA：固定「放心買 安心退」；box `145,675,240,44`，背景實際繪製 box `146,675,240,44`，radius 8；21.75pt Canvas、letter spacing 1.2、箭頭 11×18、gap 11、文字 X offset 2、箭頭 X offset 1。
+- 對位圖：`Apple/BN/assets/對位/DD Card BN.png`。
+
+### 3.2 02_Mall HBN
+
+- Canvas：1200×360；背景 `#0f3562`。
+- Logo：左側對齊於 box `x=640,y=76,w=490,h=50`，使用共用黑／白 PNG。
+- 主標 Medium，40pt／30pt，box `640,130,490,39`，上限 8；副標 Bold，60pt／45pt，box `640,181,490,56`，上限 7；小字 1／2 Regular，24pt／18pt，box `640,255,490,22`、`640,284,490,22`，各上限 14。
+- 商品原始區域：`x=162,y=76,w=340,h=235`；獨立縮放最大區域 `x=83,y=76,w=498,h=235`。
+- CTA：固定「放心買 安心退」；box `938,290,240,44`，radius 8；21.75pt、letter spacing 1.2、箭頭 11×18、gap 11、文字 X offset 2、箭頭 X offset 1。
+- 對位圖：`Apple/BN/assets/對位/HBN.png`。
+
+### 3.3 03_C2C POPUP BN
+
+- 內部 ID：`04-pop-up`；Canvas 580×720；透明畫布上繪製圓角卡片 `x=53,y=27,w=475,h=658`，radius 40，卡片外維持透明。
+- Logo：box `90,105,400,50`，共用黑／白 PNG，等比置中。
+- 主標 Medium，40pt／30pt，box `90,172,400,38`，上限 8；副標 Bold，55pt／41.25pt，box `90,223,400,52`，上限 7；小字 1／2 Medium，28pt／21pt，box `90,285,400,28`、`90,320,400,28`，各上限 14。
+- 商品區域：`x=90,y=338,w=400,h=277`。
+- CTA：固定「逛逛去」；box `177,640,226,60`，radius 30；31.5pt Canvas、letter spacing 1.75、箭頭 18×24、gap 16、文字 X offset 1、箭頭 X offset -0.75。
+- 對位圖：`Apple/BN/assets/對位/C2C POP UP.png`。
+
+### 3.4 04_IG限動
+
+- 內部 ID：`05-ig`；Canvas 900×1600；JPG；背景 `#0f3562`。
+- Logo：box `x=161,y=382,w=580,h=82`，共用黑／白 PNG，等比置中。
+- IG 掛標：`Apple/BN/assets/IG掛標.png`，固定 900×162，位置 `x=0,y=119`，不隨 Logo mode 變色。
+- 主標 Medium，70pt／52.5pt，box `175,487,550,65`，上限 8；副標 Bold，88pt／66pt，box `136,570,630,82`，上限 7；小字 Medium，40pt／30pt，box `136,670,630,37`，上限 14。
+- 商品區域：共用基準 `x=71,y=791,w=760,h=527`。
+- CTA：不適用；右側不顯示 CTA 控制。
+- 對位圖：`Apple/BN/assets/對位/IG.png`。
+
+### 3.5 05_SCBN(商城 Collection)
+
+- 內部 ID：`05-scbn`；Canvas 1200×200；固定白底。
+- 可變色背景圓角矩形：`x=28,y=46,w=1143,h=154`；radius top-left 30、top-right 30、bottom-left 0、bottom-right 0；預設 `#0f3562`。
+- 廠商名稱：`ShopeeNotoSans(content)-Medium`，36pt／27pt，box `88,72,500,42`，上限 9；顏色獨立，預設 `#ffffff`。
+- 案型文字：Bold，60pt／45pt，box `88,120,500,56`，上限 7；內容與顏色共用副標狀態。
+- 商品區域：`x=669,y=56,w=194,h=134`；獨立縮放最大區域 `x=616,y=56,w=300,h=134`。
+- CTA：固定「逛逛去」；box `941,95,184,61`，radius 30；27.75pt、letter spacing 0.75、箭頭 15×18、gap 7、文字 X offset 1、箭頭 X offset 0。
+- 對位圖：`Apple/BN/assets/對位/SCBN.png`。
+
+### 3.6 06_AR
+
+- 內部 ID：`06-ar`；Canvas 100×100；JPG；背景預設 `#0f3562`。
+- 不使用 Logo、商品圖片或 CTA。
+- 第一行與第二行均為 `ShopeeNotoSans(content)-Medium`，混合字重規則為 Han Medium、其他字元 Bold；24pt／18pt；box 分別 `14,23.5,72,25`、`14,51.5,72,25`；各上限 3。
+- 兩行文字內容獨立；顏色共用副標色。
+- 對位圖：`Apple/BN/assets/對位/AR.png`。
+
+## 4. 共用操作規格
+
+### 4.1 控制台
+
+右側區塊包含匯入、商品圖片（適用版位）、背景色、Logo、文字與顏色、CTA（適用版位）及底部下載／重設。文字區塊預設收合；商品圖片位於匯入區塊下方。中央 Preview 滾輪只在可見版位間切換，400ms 防連跳；Ctrl／Cmd＋滾輪保留瀏覽器縮放。
+
+### 4.2 Logo、文字與 CTA
+
+Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副標、小字依 descriptor 欄位共用顏色；SCBN 廠商名稱獨立。CTA 文案固定為 DDcard／Mall HBN「放心買 安心退」、POP UP／SCBN「逛逛去」；使用者只能調整 CTA 底色與字色，箭頭與文字同色。IG、AR 無 CTA。
+
+### 4.3 商品構圖
+
+共用構圖基準為 760×527、透明背景，最多 3 張原始圖片。每張圖片保存原始 Data URL 與獨立 Alpha Bounds、位置、scale、rotation、zIndex。支援 PNG、JPEG、WebP 及目前已接入的 TIFF 解碼；保留半透明像素，不破壞性裁切。商品可個別移動、縮放、旋轉及重疊，整組可移動／等比例縮放；不允許有效幾何越界。
+
+新增、替換、刪除、Reset、Confirm、Cancel、Undo／Redo、Command／Ctrl 快捷鍵與圖層排序均由 `product-composition-editor.js` 管理。排序只改變順序／zIndex，不改變商品變形資料。
+
+### 4.4 Excel、JSON、Export
+
+Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕，不截斷。Excel 不讀取商品欄位；商品由編輯器管理。JSON 內嵌商品原始圖片與構圖，匯入後仍可個別編輯。ZIP 只包含目前輸出範圍的正式圖片與一份完整 JSON，不包含 overlay 或 UI。
+
+### 4.5 禁用詞
+
+禁用詞共用核心為 `SBS/js/banwords.js`，資料為 `SBS/assets/banwords.xlsx`。替換規則、排除規則、自訂提示、手動欄位、Excel、JSON 與下載前檢查均依根層 [`Architecture.md`](../../../docs/Architecture.md)；本文件不重複定義另一套規則。
+
+## 5. 已確認限制與驗證狀態
+
+- 六個版位已通過 Jamie 視覺及功能人工驗收。
+- 正式控制台 Port 4179；獨立 Viewer Port 4178。
+- 對位 overlay 僅供人工校稿，不參與正式輸出。
+- Apple - OM 尚未製作，不得視為已驗證。
+- Excel／JSON／ZIP 的實際使用仍須維持既有 JSON version 2、輸出命名與容量契約。
