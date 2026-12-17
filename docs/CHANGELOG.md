@@ -104,4 +104,15 @@
 - Codex 技術驗證：OM 04 Viewer、Canvas、對位圖、無 CTA、商品編輯器 657×486、Tooltip、既有 OM query、`node --check`、`zsh -n`、`test -x`、Git mode 與 `git diff --check` 通過。
 - Code Commit：`d0f8d77ab96fc1588ec4bdcbf99a4da90fba4862`，message：`feat(om): implement Taboola 1067x600`，5 files（4 A、1 M），`210 insertions(+)`。
 - Encoder、壓縮、容量控制、metadata、下載、fallback、共用輸出政策、控制台、工單、Workspace 與整批 ZIP 維持 Deferred/Pending。
-- 下一個待製作版位：`05_Taboola_1067x1067`。
+
+## Apple - OM 05_Taboola_1067x1067
+
+- 完成 `05_Taboola_1067x1067` descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；Canvas 1067×1067，正式輸出規格固定為 JPG，建議小於 1 MB、最大 5 MB、72 DPI。
+- OM 05 使用 OM 共用 composition 基準 657×486，商品框為 `x=205,y=523,w=657,h=486`，scale 1，映射尺寸 657×486，水平及垂直偏移均為 0；沿用 shared 商品圖片 editor、Renderer 與 layout engine。
+- Apple Logo、主標、副標、小字均水平置中；直式蝦皮 Logo 使用既有橘／白連動及 contain 邏輯；本版位無 CTA。
+- 透過共用 `Apple/OM/launch/viewer.html?layout=05-taboola-1067x1067` 載入，未知或缺少 layout fail-closed；OM 05 不提供單張下載 UI。
+- OM 05 Chrome 啟動檔 `test -x`、`zsh -n` 通過，Git mode `100755`；Jamie 實際雙擊 Chrome 啟動及視覺、商品圖片人工驗收均 PASS。
+- Codex 技術驗證：Canvas、正式定位矩形、657×486 editor、1:1 映射、對位圖切換、Tooltip、無 CTA、OM 01–04 相容載入、fail-closed、`node --check` 與 `git diff --check` 通過。
+- Encoder、壓縮、容量控制、metadata、下載、fallback、共用輸出政策、控制台、工單、Workspace 與整批 ZIP 維持 Deferred/Pending。
+- Code Commit：`a7200acb1aceeda29117beb2a9a6e72517c4fcfd`；message：`feat(om): implement Taboola 1067x1067`；5 files，4 A、1 M。
+- Apple OM 五個 Renderer 均已完成；下一個工作方向為控制台及整合需求盤點，不再新增第六個版位。

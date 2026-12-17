@@ -6,7 +6,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 - Apple - 曝光資源（BN）已完成六個正式版位及人工驗收：DD Card BN、Mall HBN、C2C POPUP BN、IG限動、SCBN、AR。
 - 支援共用商品圖片構圖、個別商品變形、圖層排序、Undo／Redo、JSON 還原、ZIP 輸出、Excel 工單匯入與禁用詞檢查。
-- Apple - OM 已完成四個獨立版位：`01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600`；`05_Taboola_1067x1067` 仍為 Pending。OM 控制台、Excel 工單、首頁入口與整批下載尚未整合。
+- Apple - OM 五個獨立版位均已完成並通過 Jamie 人工驗收：`01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600`、`05_Taboola_1067x1067`。OM 控制台、Excel 工單、首頁入口、Workspace 與整批下載尚未整合。
 - 原始 SPX 專案不屬於 SBS 執行依賴，且不得由 SBS 修改。
 
 ## 本機啟動
@@ -15,7 +15,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 [`啟動 SBS 生成器（Chrome）.command`](<./啟動 SBS 生成器（Chrome）.command>)
 
-正式控制台使用 `http://127.0.0.1:4179/`。BN 獨立版位 Manual Verification Viewer 使用 Port `4178`；OM 01、OM 02、OM 03 與 OM 04 共用 `Apple/OM/launch/viewer.html`，各自以獨立啟動檔帶入 layout query。OM 05 須沿用同一個 Viewer，不新增版位專屬 HTML。
+正式控制台使用 `http://127.0.0.1:4179/`。BN 獨立版位 Manual Verification Viewer 使用 Port `4178`；OM 01–05 共用 `Apple/OM/launch/viewer.html`，各自以獨立啟動檔帶入 layout query，不新增版位專屬 HTML。
 
 啟動檔會確認 Port 4179 是否已有 SBS Server；若是同一 SBS 根目錄則沿用，若為其他程序則停止並提示，避免誤開其他專案。
 
