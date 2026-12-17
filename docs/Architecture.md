@@ -38,7 +38,7 @@ SBS/
 
 ## 入口與控制台
 
-根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前完成 `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480` 與 `03_pixnet_sidesticker_672x560` 的獨立版位 Viewer，未建立 OM 控制台。
+根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前完成 `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560` 與 `04_Taboola_1067x600` 的獨立版位 Viewer，未建立 OM 控制台。
 
 `Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
 
@@ -60,9 +60,10 @@ SBS/
 
 ### OM 專屬
 
-- `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480` 與 `03_pixnet_sidesticker_672x560` 各自保留 descriptor、entry JS、啟動檔與 OM 素材。
-- `Apple/OM/launch/viewer.html` 是 OM 共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03 不提供單張下載 UI。
-- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；04、05 版位尚為 Pending。
+- `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560` 與 `04_Taboola_1067x600` 各自保留 descriptor、entry JS、啟動檔與 OM 素材。
+- `Apple/OM/launch/viewer.html` 是 OM 共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04 不提供單張下載 UI。
+- OM 04 啟動檔新增後必須確認 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`；`zsh -n` 單獨不代表可雙擊執行。
+- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；05 版位尚為 Pending。
 - OM 尚未接入控制台、Excel 工單、首頁入口或完整 Workspace 整合。
 
 ### BN 專屬

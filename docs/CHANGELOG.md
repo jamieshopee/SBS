@@ -92,3 +92,16 @@
 - Code Commit：`d7468041cc2108230389b8e8874f1abdb7482055`，message：`feat(om): implement pixnet sidesticker 672x560 and shared viewer`，10 files（6 A、3 M、1 D）。
 - JPG Encoder、容量控制、72 DPI metadata、特殊壓縮、fallback、共用下載政策、整批 ZIP 與「需人工壓縮」分類維持 Deferred/Pending。
 - 下一個待製作版位：`04_Taboola_1067x600`。
+
+## Apple - OM 04_Taboola_1067x600
+
+- 完成 `04_Taboola_1067x600` descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；Canvas 1067×600，正式輸出規格固定為 JPG，建議小於 1 MB、最大 5 MB、72 DPI。
+- OM 04 使用 657×486 composition 基準與 `x=541,y=114,w=501,h=371` 商品框，直接等比映射，比例 `0.7625570776255708`；映射尺寸約 `501×370.6027397260274 px`，垂直置中偏移約 `0.19863013698630994 px`。
+- Apple Logo、主標、副標、小字採靠左定位；橫式蝦皮 Logo 使用既有黑／橘與白／白連動及 contain 邏輯；本版位無 CTA。
+- OM 01／02／03／04 統一使用 `Apple/OM/launch/viewer.html` 與明確 `layout` query dispatch；未知或缺少 layout fail-closed。OM 01／02 下載入口維持，OM 03／04 不提供單張下載功能。
+- OM 04 啟動檔初次缺少 executable permission；以 `chmod +x` 修正，內容 SHA-256 前後一致，`test -x`、`zsh -n` 通過，Git mode `100755`。後續新增 `.command` 必須同時驗證 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`。
+- Jamie 人工驗收：視覺、文字、Logo、黑白連動、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性及 Chrome 雙擊啟動 PASS。
+- Codex 技術驗證：OM 04 Viewer、Canvas、對位圖、無 CTA、商品編輯器 657×486、Tooltip、既有 OM query、`node --check`、`zsh -n`、`test -x`、Git mode 與 `git diff --check` 通過。
+- Code Commit：`d0f8d77ab96fc1588ec4bdcbf99a4da90fba4862`，message：`feat(om): implement Taboola 1067x600`，5 files（4 A、1 M），`210 insertions(+)`。
+- Encoder、壓縮、容量控制、metadata、下載、fallback、共用輸出政策、控制台、工單、Workspace 與整批 ZIP 維持 Deferred/Pending。
+- 下一個待製作版位：`05_Taboola_1067x1067`。

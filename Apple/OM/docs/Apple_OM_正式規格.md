@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 五個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 目前已完成三個獨立版位；OM 控制台、Excel 工單、首頁入口、完整 OM Workspace 整合及跨版位構圖一致性驗證尚未完成。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 目前已完成四個獨立版位；OM 控制台、Excel 工單、首頁入口、完整 OM Workspace 整合及跨版位構圖一致性驗證尚未完成。
 
 ## 2. 五個版位總表
 
@@ -13,7 +13,7 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 | 01_Ad2_Bottomstory | 640×320 | JPG | 小於 400 KB | 無 | 已完成、已驗收 |
 | 02_pixnet_sidesticker_260x480 | 260×480 | PNG | 小於 153,600 bytes | 「立即逛」 | 已完成、已驗收 |
 | 03_pixnet_sidesticker_672x560 | 672×560 | JPG | 小於 153,600 bytes | 「立即逛」 | 已完成、Jamie 驗收 PASS |
-| 04_Taboola_1067x600 | 1067×600 | JPG 或 PNG | 建議小於 1 MB，最大 5 MB | 無 | Pending |
+| 04_Taboola_1067x600 | 1067×600 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 05_Taboola_1067x1067 | 1067×1067 | JPG 或 PNG | 建議小於 1 MB，最大 5 MB | 無 | Pending |
 
 ## 3. 01_Ad2_Bottomstory 已完成規格
@@ -204,6 +204,47 @@ arrowOffsetX: 2.5555555555555556
 - 各版位保留獨立 descriptor、entry JS 與 Chrome 啟動檔；OM 01／02 既有下載入口保留，OM 03 無單張下載 UI。
 - OM 02 原獨立 Viewer 已移除；OM 03 開發期間的獨立 Viewer 未提交且已移除。
 
+### 3.8 04_Taboola_1067x600 已完成規格
+
+#### 3.8.1 基本輸出與色彩
+
+- Canvas：1067×600 px。
+- 正式輸出格式：固定 JPG；建議小於 1 MB，最大 5 MB；72 DPI。
+- Encoder、容量控制、metadata、下載及 ZIP 整合尚未實作及驗證，均為 Deferred/Pending，不宣稱本輪輸出驗收 PASS。
+- 預設背景：`#f8f8f8`；主標、副標、小字：`#000000`。
+- CTA：無，不建立 CTA descriptor、控制項或繪製。
+
+#### 3.8.2 文字、Logo 與定位
+
+| 欄位 | 字型 | Photoshop pt | Canvas pt | 字數上限 | 定位矩形 |
+|---|---|---:|---:|---:|---|
+| 主標 | ShopeeNotoSans(content)-Medium | 51 | 38.25 | 8 | `x=66,y=264,w=450,h=49` |
+| 副標 | ShopeeNotoSans(content)-Bold | 64 | 48 | 7 | `x=66,y=319,w=450,h=63` |
+| 小字 | ShopeeNotoSans(content)-Medium | 28 | 21 | 14 | `x=66,y=391,w=450,h=28` |
+
+- Apple Logo：`x=66,y=209,w=450,h=47`，沿用 shared 黑／白素材及既有靠左定位方式，不在定位框內水平置中。
+- 橫式蝦皮 Logo：`x=840,y=20,w=201,h=49`，素材為 `Apple/OM/assets/蝦皮購物_橘.png`、`Apple/OM/assets/蝦皮購物_白.png`。
+- Apple 黑色 Logo 連動蝦皮橘色 Logo；Apple 白色 Logo 連動蝦皮白色 Logo。
+- Logo 維持原始比例 contain，不拉伸。
+- Photoshop pt 至 Canvas pt 沿用既有換算：`Photoshop pt × 0.75`。
+
+#### 3.8.3 商品圖片與對位
+
+- OM composition 基準：`657×486`。
+- 商品框：`x=541,y=114,w=501,h=371`。
+- 由 657×486 直接等比映射，比例為 `0.7625570776255708`，映射尺寸約 `501×370.6027397260274 px`，水平偏移 `0px`，垂直置中偏移約 `0.19863013698630994px`。
+- 不使用 BN `760×527` 中間映射、不拉伸、不額外裁切；沿用 shared 商品圖片 editor、Renderer 與 layout engine。
+- 對位圖：`Apple/OM/assets/對位/Taboola_1067x600.png`；只供 Viewer DOM overlay 校稿，不進正式 Renderer。
+
+#### 3.8.4 共用 Viewer、啟動檔與驗收
+
+- 共用 Viewer：`Apple/OM/launch/viewer.html?layout=04-taboola-1067x600`。
+- Entry JS：`Apple/OM/js/om-taboola-1067x600.js`。
+- Chrome 啟動檔：`Apple/OM/launch/啟動 04_Taboola_1067x600（Chrome）.command`。
+- `Apple/OM/launch/` 維持單一 `viewer.html`；未知或缺少 layout fail-closed；OM 01／02 既有下載入口保留，OM 03／04 無單張下載功能。
+- OM 04 啟動檔曾因缺少 executable permission 無法雙擊；以 `chmod +x` 修正後為 `-rwxr-xr-x`、`test -x PASS`、`zsh -n PASS`，Git mode `100755`，檔案內容 SHA-256 前後維持 `416088a1f54758910471c8574d414bd8ef8235810d8e96e895965c3a3db857be`。
+- Jamie 人工驗收：視覺、文字、Logo、黑白連動、單／雙／三商品、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性、Chrome 雙擊啟動均 PASS。
+
 ## 4. 商品圖片共用架構
 
 BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 各獨立版位由呼叫端指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
@@ -248,6 +289,7 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - BN 商品移動、縮放、旋轉及帶入版位後構圖：PASS。
 - BN Manual Regression Validation：PASS。
 - OM 03 `pixnet_sidesticker_672x560` Jamie 人工驗收：文字、Logo、CTA、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性均 PASS。
+- OM 04 `Taboola_1067x600` Jamie 人工驗收：視覺、文字、Logo、黑白連動、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性及 Chrome 雙擊啟動均 PASS。
 
 ## 6. 變更紀錄
 
@@ -260,4 +302,7 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 03：`d7468041cc2108230389b8e8874f1abdb7482055`；message：`feat(om): implement pixnet sidesticker 672x560 and shared viewer`；parent：`7fa29627cd35a78b2d57a3cf0b2571e5736092ef`。
 - Code Commit 03 範圍：10 files，6 A、3 M、1 D；新增 OM 03 descriptor、entry JS、直式蝦皮 Logo、對位 PNG 與啟動檔；修改共用 Viewer 與 OM 01／02 啟動檔；移除 OM 02 舊獨立 Viewer。
 - Code Commit 03 stat：`278 insertions(+), 41 deletions(-)`。
-- 下一個待製作版位為 `04_Taboola_1067x600`；OM 控制台、工單、完整 Workspace、整批下載及跨版位整合仍 Pending。
+- Code Commit 04：`d0f8d77ab96fc1588ec4bdcbf99a4da90fba4862`；message：`feat(om): implement Taboola 1067x600`；parent：`c4562dfd83c9f7bdf0278eebe84a611e66718420`。
+- Code Commit 04 範圍：5 files，4 A、1 M；新增 OM 04 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer。
+- Code Commit 04 stat：`210 insertions(+)`。
+- 下一個待製作版位為 `05_Taboola_1067x1067`；OM 控制台、工單、完整 Workspace、整批下載及跨版位整合仍 Pending。
