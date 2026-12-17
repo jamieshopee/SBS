@@ -80,3 +80,15 @@
 - 已知問題與延期：metadata 失敗狀態判定、UPNG 特殊壓縮、超限 fallback、故障注入及 BN／OM 共用下載政策尚未完成；整批 ZIP「需人工壓縮」分類 Pending。
 - Code Commit：`dd5a9d258ab66ad3ba72c10268cf419b52add67f`，message：`feat(om): implement pixnet sidesticker 260x480`。
 - 下一個待製作版位：`03_pixnet_sidesticker_672x560`。
+
+## Apple - OM 03_pixnet_sidesticker_672x560
+
+- 完成 `03_pixnet_sidesticker_672x560` descriptor、entry JS、直式蝦皮 Logo 素材、對位 PNG 與 Chrome 啟動檔；Canvas 672×560，正式輸出規格為 JPG、小於 153600 bytes、72 DPI。
+- OM 03 使用 657×486 composition 基準與 `x=178,y=238,w=316,h=234` 商品框，直接等比映射，比例 `0.4809741248097412`；沿用 shared 商品圖片 editor、Renderer 與既有單／雙／三商品操作。
+- CTA 沿用 shared `drawCta()`；最終 descriptor 保留完整浮點參數，Jamie 校稿後使用 `textOffsetY=-0.5555555555555556` 與 `arrowOffsetX=2.5555555555555556`，人工驗收 PASS。
+- 將 OM 01／02／03 統一接入 `Apple/OM/launch/viewer.html`，以明確 `layout` query dispatch；未知或缺少 layout fail-closed。OM 01／02 既有下載入口維持，OM 03 不提供單張下載 UI；移除 OM 02 舊獨立 Viewer，OM 03 開發期間獨立 Viewer 未提交且已移除。
+- Jamie 人工驗收：OM 03 文字、Logo、CTA、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性 PASS。
+- Codex 技術驗證：三個共用 Viewer layout、Canvas、控制項、對位圖、Tooltip、商品編輯入口及 fail-closed 行為通過；`node --check`、`zsh -n`、`git diff --check` 通過。
+- Code Commit：`d7468041cc2108230389b8e8874f1abdb7482055`，message：`feat(om): implement pixnet sidesticker 672x560 and shared viewer`，10 files（6 A、3 M、1 D）。
+- JPG Encoder、容量控制、72 DPI metadata、特殊壓縮、fallback、共用下載政策、整批 ZIP 與「需人工壓縮」分類維持 Deferred/Pending。
+- 下一個待製作版位：`04_Taboola_1067x600`。
