@@ -38,7 +38,7 @@ SBS/
 
 ## 入口與控制台
 
-根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前只完成 `01_Ad2_Bottomstory` 的獨立 Viewer，未建立 OM 控制台。
+根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前完成 `01_Ad2_Bottomstory` 與 `02_pixnet_sidesticker_260x480` 的獨立 Viewer，未建立 OM 控制台。
 
 `Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
 
@@ -52,14 +52,16 @@ SBS/
 
 ### Apple 共用
 
-`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 使用，未來 OM 應優先沿用，不應複製第二套核心。
+`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 與已完成的 OM 獨立 Viewer 使用，不應複製第二套核心。
+
+`layout-engine.js` 的 CTA Renderer 支援可選 `textOffsetY`，未指定時為 `0`，因此 BN 既有 descriptor 與輸出維持向下相容。`export.js` 另提供 OM standalone Viewer 使用的 `encodeStandalonePng()`；BN 原有 `exportWorkspace()` 呼叫方式與下載政策不變。
 
 `Apple/shared/assets/` 保存 Apple 授權經銷商黑／白 Logo。`Apple/shared/vendor/` 保存 JSZip、pako、UPNG、UTIF、SheetJS 及各自 License。
 
 ### OM 專屬
 
-- `01_Ad2_Bottomstory` 的 descriptor、Viewer、啟動檔與 OM 素材。
-- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；其餘四個版位尚為 Pending。
+- `01_Ad2_Bottomstory` 與 `02_pixnet_sidesticker_260x480` 的 descriptor、Viewer、啟動檔與 OM 素材。
+- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；其餘三個版位尚為 Pending。
 - OM 尚未接入控制台、Excel 工單、首頁入口或完整 Workspace 整合。
 
 ### BN 專屬
@@ -124,7 +126,7 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 
 `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`。JSON 保存 active／visible layout、文字、顏色、Logo mode、商品原始圖片 Data URL、完整 composition、Mall HBN／SCBN scale、CTA 與匯入來源。JSON 匯入先完整驗證，成功後才提交。
 
-`export.js` 以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 `Apple曝光資源_MMDD.json`，再打包為 `Apple曝光資源_MMDD.zip`。對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。
+`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 控制台、整批下載與「需人工壓縮」ZIP 分類尚未實作。
 
 ## 全平台禁用詞
 

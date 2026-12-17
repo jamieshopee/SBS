@@ -4,14 +4,14 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 五個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 第一個獨立版位已完成；OM 控制台、Excel 工單、首頁入口、完整 OM Workspace 整合及跨版位構圖一致性驗證尚未完成。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 目前已完成兩個獨立版位；OM 控制台、Excel 工單、首頁入口、完整 OM Workspace 整合及跨版位構圖一致性驗證尚未完成。
 
 ## 2. 五個版位總表
 
 | 顯示／輸出名稱 | Canvas | 格式 | 檔案大小 | CTA | 狀態 |
 |---|---:|---|---|---|---|
 | 01_Ad2_Bottomstory | 640×320 | JPG | 小於 400 KB | 無 | 已完成、已驗收 |
-| 02_pixnet_sidesticker_260x480 | 260×480 | PNG | 小於 150 KB | 「立即逛」 | Pending |
+| 02_pixnet_sidesticker_260x480 | 260×480 | PNG | 小於 153,600 bytes | 「立即逛」 | 已完成、已驗收 |
 | 03_pixnet_sidesticker_672x560 | 672×560 | JPG 或 PNG | 小於 150 KB | 「立即逛」 | Pending |
 | 04_Taboola_1067x600 | 1067×600 | JPG 或 PNG | 建議小於 1 MB，最大 5 MB | 無 | Pending |
 | 05_Taboola_1067x1067 | 1067×1067 | JPG 或 PNG | 建議小於 1 MB，最大 5 MB | 無 | Pending |
@@ -64,9 +64,89 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 - 沿用 SBS 本機 HTTP Server 與 4179；不建立第二套 Server。
 - 本版位目前為獨立 Viewer，不接 OM 控制台、Excel 工單或首頁入口。
 
+## 3.6 02_pixnet_sidesticker_260x480 已完成規格
+
+### 3.6.1 基本輸出與色彩
+
+- Canvas：260×480 px。
+- 輸出格式：PNG；容量限制為小於 `153600` bytes。
+- 正常輸出寫入 72 DPI `pHYs` metadata。
+- 預設背景：`#f8f8f8`；主標、副標、小字：`#000000`。
+- CTA 預設底色：`#eac968`；文字與箭頭：`#000000`。
+- 固定 CTA 文案：`立即逛`。
+
+### 3.6.2 文字、Logo 與定位
+
+文字沿用 shared Renderer 的 Photoshop pt 至 Canvas px 換算、字型 readiness、weighted character count 與 ink-box 定位；定位矩形不是 baseline。
+
+| 欄位 | 字型 | Photoshop pt | Canvas pt | 字數上限 | 定位矩形 |
+|---|---|---:|---:|---:|---|
+| 主標 | ShopeeNotoSans(content)-Medium | 25 | 18.75 | 8 | `x=17,y=144,w=227,h=23` |
+| 副標 | ShopeeNotoSans(content)-Bold | 32 | 24 | 7 | `x=17,y=171,w=227,h=31` |
+| 小字 | ShopeeNotoSans(content)-Medium | 14 | 10.5 | 14 | `x=17,y=207,w=227,h=13` |
+
+- Shopee Logo：`x=71,y=41,w=118,h=28`；Apple Logo：`x=17,y=115,w=227,h=23`。
+- Shopee 素材為 `Apple/OM/assets/蝦皮購物_橘.png`、`Apple/OM/assets/蝦皮購物_白.png`；Apple 素材為 `Apple/shared/assets/Apple 授權經銷商_黑.png`、`Apple/shared/assets/Apple 授權經銷商_白.png`。
+- Logo 定位矩形與實際繪製尺寸不同；均以原始比例 contain 置中，不拉伸。
+- Apple Logo 黑色時連動 Shopee 橘色 Logo；Apple Logo 白色時連動 Shopee 白色 Logo；不提供獨立 Shopee variant 控制。
+
+### 3.6.3 商品圖片
+
+- OM composition 基準：`657×486`。
+- 商品框：`x=16,y=236,w=228,h=169`。
+- 由 657×486 直接等比映射至商品框，比例為 `min(228/657,169/486)=0.3470319635`，完整構圖約為 `228×168.6575 px`，垂直置中。
+- 不使用 BN `760×527` 中間映射、不拉伸、不額外裁切；保留單／雙／三商品、移動、縮放、旋轉、重疊及圖層順序。
+
+### 3.6.4 CTA
+
+CTA 使用既有 BN `drawCta()` shared Renderer，沿用逐字 `measureText`、actualBoundingBox ink bounds、letter spacing、文字與箭頭整組水平置中及三點 path 箭頭繪製方式。
+
+```text
+box: { x: 59, y: 421, width: 142, height: 36 }
+radius: 18
+photoshopPt: 23.666666666666668
+canvasPt: 17.75
+family: regular
+letterSpacing: -1.3333333333333333
+arrowWidth: 10
+arrowHeight: 12
+gap: 8
+textOffsetX: 1
+textOffsetY: -1
+arrowOffsetX: 1
+```
+
+最終 Chrome Renderer bounds：文字 `x=89..154,y=427..448`；箭頭 `x=163..171,y=434..444`。`textOffsetY=-1` 僅將文字向上移動 1 Canvas pixel；箭頭、底色矩形、字級、字距及水平位置不變。Jamie 最終 CTA 人工校稿：PASS。
+
+### 3.6.5 Viewer、對位圖與啟動檔
+
+- Viewer：`Apple/OM/launch/viewer-02-pixnet_sidesticker_260x480.html`。
+- Chrome 啟動檔：`Apple/OM/launch/啟動 02_pixnet_sidesticker_260x480（Chrome）.command`，沿用 Port 4179。
+- 對位圖：`Apple/OM/assets/對位/pixnet_sidesticker_260x480.png`；只以 Viewer DOM overlay 校稿，不進正式 PNG。
+- Viewer 保留 `[hidden] { display:none !important; }`，Tooltip 初始隱藏，hover／focus 時顯示。
+
+### 3.6.6 Standalone PNG 輸出狀態
+
+`Apple/shared/js/export.js` 新增 `encodeStandalonePng()`，OM Viewer 依序保留原生 PNG、UPNG 無損 PNG 與 UPNG 256 色 PNG 候選，並寫入 72 DPI metadata；有效候選超過容量時保留有效無損或原生 PNG 並顯示人工壓縮警示，無有效 PNG 時阻止下載。
+
+已驗證正常 Chrome 輸出：18,318 bytes、260×480、有效 RGBA PNG、`pHYs=2835×2835 pixels/meter`（約 72 DPI），小於 `153600` bytes。
+
+特殊壓縮、metadata 寫入失敗、壓縮錯誤、超限 fallback、無有效 PNG 的完整故障注入驗證，以及 BN／OM 共用輸出政策，均為 Deferred/Pending，不得視為已完成驗收。
+
+### 3.6.7 共用輸出政策 Pending
+
+以下需求待五個 OM 獨立版位完成後，於 OM 控制台及整批下載整合階段，連同 BN 統一處理，尚未實作：
+
+- 分離容量、metadata、圖片有效性與完整輸出合規狀態。
+- 壓縮失敗或容量超限時，只要仍有有效圖片即允許下載，優先保留有效無損 fallback；不得將超限圖片宣稱為合規。
+- 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
+- 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
+- 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
+- 尚未完成 OM 控制台、工單、完整 Workspace、整批下載及跨版位整合。
+
 ## 4. 商品圖片共用架構
 
-BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 呼叫端由 `Apple/OM/js/om-ad2.js` 指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
+BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 各獨立版位由呼叫端指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
 
 `normalizeCompositionSize()` 驗證呼叫端尺寸。有效尺寸由 editor 傳入：
 
@@ -88,9 +168,11 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 
 ### Codex 自動化／技術驗證
 
-- OM editor Canvas／overlay：657×486；aspect ratio：657 / 486。
-- OM 單商品、雙商品、三商品帶入流程：完成測試。
-- OM JPG：640×320，檔案大小符合小於 400 KB 限制。
+- OM 02 editor Canvas／overlay：657×486；aspect ratio：657 / 486。
+- OM 02 正常 Chrome PNG：260×480、18,318 bytes、72 DPI metadata，容量符合小於 153600 bytes 限制。
+- BN ZIP smoke test 與 BN C2C POPUP PNG smoke test：完成。
+- BN DD Card、Mall HBN、C2C POPUP BN、SCBN 的 CTA 在 `textOffsetY` 修正前後 byte-identical。
+- OM 單／雙／三商品完整自動化互動測試尚未完成；不得以此項宣稱 Codex 自動化 PASS。
 - OM Tooltip：初始隱藏、hover 顯示、離開隱藏、focus 顯示。
 - BN editor 預設 Canvas／overlay：760×527。
 - BN TIFF runtime 縮圖：完成測試。
@@ -101,13 +183,16 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 ### Jamie 人工驗收
 
 - OM 01_Ad2_Bottomstory 第三輪人工校稿：PASS。
+- OM 02_pixnet_sidesticker_260x480 視覺、CTA、商品圖片及正常 PNG 下載人工驗收：PASS。
 - BN 商品移動、縮放、旋轉及帶入版位後構圖：PASS。
 - BN Manual Regression Validation：PASS。
 
 ## 6. 變更紀錄
 
-- Code Commit：`618652a1ab145b05b83b95efdf08c426fb1ce9ef`
-- Message：`feat(om): implement Ad2 Bottomstory and configurable product composition`
-- Parent：`cbdc315eded913882d6ab22f068d3dee56e4605f`
-- Commit 範圍：OM 01 descriptor、OM Viewer、Chrome launcher、Ad2 使用素材，以及 shared compositionSize 參數化與 OM Tooltip 修正。
-- 本文件後續隨 02～05 版位實作逐步更新；下一個待製作版位為 `02_pixnet_sidesticker_260x480`。
+- Code Commit 01：`618652a1ab145b05b83b95efdf08c426fb1ce9ef`。
+- Code Commit 02：`dd5a9d258ab66ad3ba72c10268cf419b52add67f`。
+- Code Commit 02 message：`feat(om): implement pixnet sidesticker 260x480`。
+- Code Commit 02 parent：`d02e2ab4ec32ffdd3b79ec7b65f09e1a1c0b403a`。
+- Code Commit 02 範圍：02 descriptor、OM standalone Viewer、Chrome launcher、02 對位 PNG，以及 shared standalone PNG API 與向下相容的 `textOffsetY`。
+- Code Commit 02 檔案：新增 `Apple/OM/assets/對位/pixnet_sidesticker_260x480.png`、`Apple/OM/js/layout-02-pixnet-sidesticker-260x480.js`、`Apple/OM/js/om-pixnet-sidesticker-260x480.js`、`Apple/OM/launch/viewer-02-pixnet_sidesticker_260x480.html`、`Apple/OM/launch/啟動 02_pixnet_sidesticker_260x480（Chrome）.command`；修改 `Apple/shared/js/export.js`、`Apple/shared/js/layout-engine.js`。
+- 下一個待製作版位為 `03_pixnet_sidesticker_672x560`；OM 控制台、工單、完整 Workspace、整批下載及跨版位整合仍 Pending。

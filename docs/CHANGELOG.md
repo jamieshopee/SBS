@@ -63,8 +63,20 @@
 
 ## Apple - OM 01_Ad2_Bottomstory
 
-- 完成 `01_Ad2_Bottomstory` 獨立版位、Viewer 與 Chrome 啟動檔；其餘四個 OM 版位仍 Pending。
+- 完成 `01_Ad2_Bottomstory` 獨立版位、Viewer 與 Chrome 啟動檔；此紀錄建立時其餘四個 OM 版位仍 Pending。
 - shared 商品圖片 editor、Renderer 與 layout engine 支援 `compositionSize`；BN 預設維持 760×527，OM 使用 657×486，修正 OM 商品構圖映射不一致與額外留白。
 - 修正 OM Viewer 缺少 `[hidden] { display:none !important; }` 造成 Tooltip 持續遮擋的問題，保留原有 hover／focus 提示。
 - OM 第三輪 Jamie 人工校稿及 Final Integrity Review PASS；BN 商品移動、縮放、旋轉與帶入版位構圖的 Jamie Manual Regression Validation PASS。
 - Code Commit：`618652a1ab145b05b83b95efdf08c426fb1ce9ef`，message：`feat(om): implement Ad2 Bottomstory and configurable product composition`。
+
+## Apple - OM 02_pixnet_sidesticker_260x480
+
+- 完成 `02_pixnet_sidesticker_260x480` 獨立 descriptor、Viewer、Chrome 啟動檔及對位 PNG；Canvas 260×480，PNG 容量限制小於 153600 bytes。
+- OM 02 直接使用 657×486 composition 基準與 228×169 商品框，沿用 shared 商品圖片 editor、Renderer 與 layout engine。
+- 新增 `encodeStandalonePng()` API 供 OM standalone Viewer 重用原生 PNG、UPNG 無損及 UPNG 256 色 encoder；BN 原有 `exportWorkspace` 流程未改變。
+- CTA 沿用 BN shared Renderer 完成精確對位；新增向下相容的 `textOffsetY`，OM 02 使用 `-1`，BN 未指定時維持 `0`。
+- Jamie 人工驗收：版位視覺、CTA、商品圖片及正常 PNG 下載 PASS。
+- Codex 技術驗證：正常 PNG 18,318 bytes、260×480、有效 RGBA、約 72 DPI、容量符合；BN ZIP／C2C POPUP smoke test 及四個 BN CTA byte-identical 回歸完成。
+- 已知問題與延期：metadata 失敗狀態判定、UPNG 特殊壓縮、超限 fallback、故障注入及 BN／OM 共用下載政策尚未完成；整批 ZIP「需人工壓縮」分類 Pending。
+- Code Commit：`dd5a9d258ab66ad3ba72c10268cf419b52add67f`，message：`feat(om): implement pixnet sidesticker 260x480`。
+- 下一個待製作版位：`03_pixnet_sidesticker_672x560`。

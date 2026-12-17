@@ -4,9 +4,9 @@
 
 SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
-Apple - OM 已完成 `01_Ad2_Bottomstory` 獨立版位，Jamie 第三輪人工校稿及 Final Integrity Review PASS；其餘四個版位 Pending。OM 控制台、Excel 工單、首頁入口、完整 Workspace 整合及跨版位構圖一致性驗證尚未完成。
+Apple - OM 已完成 `01_Ad2_Bottomstory` 與 `02_pixnet_sidesticker_260x480` 獨立版位，均完成 Jamie 人工驗收；其餘三個版位 Pending。OM 控制台、Excel 工單、首頁入口、完整 Workspace 整合及跨版位構圖一致性驗證尚未完成。
 
-目前 HEAD：`618652a1ab145b05b83b95efdf08c426fb1ce9ef`。Code Commit：`feat(om): implement Ad2 Bottomstory and configurable product composition`；Parent：`cbdc315eded913882d6ab22f068d3dee56e4605f`。
+目前 HEAD：`dd5a9d258ab66ad3ba72c10268cf419b52add67f`。最新 Code Commit：`feat(om): implement pixnet sidesticker 260x480`；Parent：`d02e2ab4ec32ffdd3b79ec7b65f09e1a1c0b403a`。前一個 OM Code Commit 為 `618652a1ab145b05b83b95efdf08c426fb1ce9ef`。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -29,8 +29,10 @@ Apple - OM 已完成 `01_Ad2_Bottomstory` 獨立版位，Jamie 第三輪人工�
 - Excel：`Apple/BN/js/work-order-import.js`
 - JSON：`Apple/BN/js/workspace-json.js`
 - Export：`Apple/shared/js/export.js`、`Apple/BN/js/export-config.js`
-- OM 第一版位 Viewer：`Apple/OM/launch/viewer.html`
-- OM 第一版位 descriptor：`Apple/OM/js/layout-01-ad2-bottomstory.js`、`Apple/OM/js/om-ad2.js`
+- OM 01 Viewer：`Apple/OM/launch/viewer.html`
+- OM 01 descriptor：`Apple/OM/js/layout-01-ad2-bottomstory.js`、`Apple/OM/js/om-ad2.js`
+- OM 02 Viewer：`Apple/OM/launch/viewer-02-pixnet_sidesticker_260x480.html`
+- OM 02 descriptor：`Apple/OM/js/layout-02-pixnet-sidesticker-260x480.js`、`Apple/OM/js/om-pixnet-sidesticker-260x480.js`
 - 禁用詞：`js/banwords.js`，資料為 `assets/banwords.xlsx`
 
 ## 開發原則
@@ -53,13 +55,17 @@ Apple - OM 已完成 `01_Ad2_Bottomstory` 獨立版位，Jamie 第三輪人工�
 5. 清楚區分 Codex 自動化驗證、技術測試與 Jamie Manual Validation。
 6. 回報未測試、Deferred、既有問題與新 Regression，不捏造 PASS。
 
-本次 OM 驗證中，Codex 完成 editor 尺寸、單／雙／三商品流程、Tooltip 與 JPG 技術驗證；BN TIFF 縮圖、兩商品 ZIP、Workspace JSON version 2 及 `parseWorkspaceJson()` 解析亦完成。Codex 自動化 BN 拖曳未形成可確認的 committed gesture，不宣稱該項自動化 PASS；BN 移動、縮放、旋轉及帶入版位構圖由 Jamie 人工回歸驗收 PASS。JSON 解析結果不擴大代表所有 Workspace UI 還原流程均已完整驗證。
+本次 OM 02 Codex 技術驗證完成正常 Chrome PNG：260×480、18,318 bytes、有效 RGBA PNG、72 DPI metadata、容量小於 153600 bytes；並完成 BN ZIP smoke test、C2C POPUP PNG smoke test，以及四個 BN CTA 的 byte-identical 回歸。Jamie 已確認 OM 02 視覺、CTA、商品圖片及正常 PNG 下載 PASS。OM 02 單／雙／三商品完整自動化互動測試未完成，不宣稱 Codex 自動化 PASS。
+
+已知延期問題：metadata 寫入失敗時的容量合規／完整輸出合規狀態仍未充分分離；UPNG 特殊情境、超限 fallback、壓縮錯誤、metadata 錯誤、無有效 PNG 的故障注入，以及 BN／OM 統一輸出政策尚未完成。
 
 ## 後續 Apple - OM 方向
 
-OM 後續應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 descriptor、設定、素材與輸出契約。下一個待製作版位為 `02_pixnet_sidesticker_260x480`；直接沿用 shared 商品圖片編輯器並指定 OM 657×486 `compositionSize`，不得複製 editor，也不得假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。
+OM 後續應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 descriptor、設定、素材與輸出契約。下一個待製作版位為 `03_pixnet_sidesticker_672x560`；直接沿用 shared 商品圖片編輯器並指定 OM 657×486 `compositionSize`，不得複製 editor，也不得假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。
 
-六個 Jamie 自行放入的 OM 對位／Logo 素材保留作後續版位使用；未經核准不得刪除、移動、修改或提前提交。
+目前剩餘五個 Jamie 自行放入的 OM 對位／Logo 素材保留作後續版位使用；未經核准不得刪除、移動、修改或提前提交。
+
+後續共用輸出政策 Pending：分離容量、metadata、圖片有效性與完整輸出合規狀態；壓縮失敗或容量超限但圖片有效時允許下載並優先保留有效無損 fallback；無有效圖片時阻止下載；整批 ZIP 將有效但超限圖片放入「需人工壓縮」資料夾，全部合規時不建立空資料夾；保留 Workspace JSON 並統一 BN／OM PNG／JPG 輸出政策。以上待五個 OM 獨立版位完成後，於控制台與整批下載整合階段連同 BN 處理。
 
 ## 文件與變更
 
