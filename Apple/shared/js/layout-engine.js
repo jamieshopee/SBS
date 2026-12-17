@@ -459,7 +459,7 @@ function drawCta(context, cta, stateCta) {
   const arrowWidth = cta.arrowWidth;
   const totalWidth = (inkRight - inkLeft) + cta.gap + arrowWidth;
   const textX = cta.box.x + (cta.box.width - totalWidth) / 2 - inkLeft;
-  const textY = cta.box.y + cta.box.height / 2 - (inkTop + inkBottom) / 2;
+  const textY = cta.box.y + cta.box.height / 2 - (inkTop + inkBottom) / 2 + (cta.textOffsetY ?? 0);
 
   fillRoundedRect(context, cta.backgroundBox ?? cta.box, cta.radius, background);
   context.save();

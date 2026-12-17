@@ -111,6 +111,83 @@ async function encodePng(canvas, maxBytes) {
   if (optimizedBlob.size > maxBytes) throw new Error(`PNG 壓縮後仍超過 ${maxBytes} bytes。`);
   return optimizedBlob;
 }
+
+// Standalone Viewer 專用：重用既有 PNG encoder，保留所有有效 fallback。
+// BN 既有 exportWorkspace 呼叫方式不變；本 API 只回傳圖片與容量／metadata 狀態。
+export async function encodeStandalonePng(canvas, maxBytes) {
+  const candidates = [];
+  const warnings = [];
+  const addCandidate = (label, bytes) => {
+    if (!bytes) return null;
+    try {
+      const patched = patchPngDpiBytes(bytes, 72);
+      const candidate = { label, blob: new Blob([patched], { type: "image/png" }), metadataOk: true };
+      candidates.push(candidate);
+      return candidate;
+    } catch (error) {
+      warnings.push(label + " 72 DPI metadata 寫入失敗：" + error.message);
+      const candidate = { label, blob: new Blob([bytes], { type: "image/png" }), metadataOk: false };
+      candidates.push(candidate);
+      return candidate;
+    }
+  };
+
+  try {
+    const native = await canvasToBlob(canvas, "image/png");
+    addCandidate("原生 PNG", new Uint8Array(await native.arrayBuffer()));
+  } catch (error) {
+    warnings.push("原生 PNG 失敗：" + error.message);
+  }
+
+  let imageData = null;
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("瀏覽器無法讀取 Canvas 2D context。");
+    imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+  } catch (error) {
+    warnings.push("PNG 像素讀取失敗：" + error.message);
+  }
+
+  if (imageData && globalThis.UPNG) {
+    try {
+      const lossless = globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 0);
+      addCandidate("UPNG 無損 PNG", new Uint8Array(lossless));
+    } catch (error) {
+      warnings.push("UPNG 無損壓縮失敗：" + error.message);
+    }
+    try {
+      const optimized = globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 256);
+      addCandidate("UPNG 256 色 PNG", new Uint8Array(optimized));
+    } catch (error) {
+      warnings.push("UPNG 256 色壓縮失敗：" + error.message);
+    }
+  } else if (imageData) {
+    warnings.push("UPNG 尚未載入，未執行額外 PNG 壓縮。");
+  }
+
+  if (!candidates.length) throw new Error("PNG 編碼失敗：" + warnings.join("；"));
+  const compliant = candidates.find((candidate) => candidate.metadataOk && candidate.blob.size <= maxBytes);
+  if (compliant) {
+    return { ...compliant, withinLimit: true, bytes: compliant.blob.size, warning: warnings.join("；") };
+  }
+  const capacityOnly = candidates.find((candidate) => candidate.blob.size <= maxBytes);
+  if (capacityOnly) {
+    return {
+      ...capacityOnly,
+      withinLimit: true,
+      bytes: capacityOnly.blob.size,
+      warning: ["PNG 容量符合限制，但 72 DPI metadata 未完整寫入。", ...warnings].join("；")
+    };
+  }
+  const lossless = candidates.find((candidate) => candidate.label === "UPNG 無損 PNG");
+  const fallback = lossless ?? candidates.find((candidate) => candidate.label === "原生 PNG") ?? candidates[0];
+  return {
+    ...fallback,
+    withinLimit: false,
+    bytes: fallback.blob.size,
+    warning: ["PNG 超過 " + maxBytes + " bytes，需人工壓縮。", ...warnings].join("；")
+  };
+}
 function localDateCode(date = new Date()) { return `${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`; }
 function triggerDownload(blob, fileName) {
   const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
