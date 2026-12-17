@@ -1,6 +1,6 @@
 # SBS Changelog
 
-本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫；本專案目前未建立 Git Repository。
+本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
 ## SCBN vendorName limit alignment
 
@@ -11,7 +11,7 @@
 
 - 建立 SBS 入口首頁與 `tools.json`。
 - 將 Apple - 曝光資源導向正式 BN 控制台。
-- 保留 Apple - OM 首頁入口，但暫停使用。
+- 保留 Apple - OM 首頁入口；第一個 OM 版位以獨立 Viewer 交付，控制台整合仍暫停。
 - 將 Apple 專案整理為 `Apple/shared/` 共用核心與 `Apple/BN/` 專屬版位架構。
 
 ## Apple - 曝光資源 BN
@@ -45,7 +45,7 @@
 
 ## 平台與資產整理
 
-- 移除已確認不使用的快速取件 runtime 依賴；Apple - OM 入口改為保留外觀的暫停狀態。
+- 移除已確認不使用的快速取件 runtime 依賴；Apple - OM 首頁入口仍保留外觀並暫停整合。
 - 清理已確認過時素材與舊入口；保留必要共用資產、第三方函式庫、License、字型與對位圖。
 - 移除 QR Code runtime 功能及其專屬模組，保留既有 JSON 舊欄位形狀以維持匯入相容性。
 - 修正正式字型引用至 SBS 根層 `fonts/`。
@@ -60,3 +60,11 @@
 
 - 建立 SBS 第一套正式文件：README、Architecture、AI-HANDOFF、CHANGELOG 與 Apple BN 正式規格。
 - 舊 SPX「開獎秀」文件不再作為 SBS 現行正式規格。
+
+## Apple - OM 01_Ad2_Bottomstory
+
+- 完成 `01_Ad2_Bottomstory` 獨立版位、Viewer 與 Chrome 啟動檔；其餘四個 OM 版位仍 Pending。
+- shared 商品圖片 editor、Renderer 與 layout engine 支援 `compositionSize`；BN 預設維持 760×527，OM 使用 657×486，修正 OM 商品構圖映射不一致與額外留白。
+- 修正 OM Viewer 缺少 `[hidden] { display:none !important; }` 造成 Tooltip 持續遮擋的問題，保留原有 hover／focus 提示。
+- OM 第三輪 Jamie 人工校稿及 Final Integrity Review PASS；BN 商品移動、縮放、旋轉與帶入版位構圖的 Jamie Manual Regression Validation PASS。
+- Code Commit：`618652a1ab145b05b83b95efdf08c426fb1ce9ef`，message：`feat(om): implement Ad2 Bottomstory and configurable product composition`。

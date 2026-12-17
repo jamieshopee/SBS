@@ -6,7 +6,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 - Apple - 曝光資源（BN）已完成六個正式版位及人工驗收：DD Card BN、Mall HBN、C2C POPUP BN、IG限動、SCBN、AR。
 - 支援共用商品圖片構圖、個別商品變形、圖層排序、Undo／Redo、JSON 還原、ZIP 輸出、Excel 工單匯入與禁用詞檢查。
-- Apple - OM 尚未開發。首頁入口保留原外觀，但目前停用，不建立 `Apple/OM/`。
+- Apple - OM 已完成第一個獨立版位 `01_Ad2_Bottomstory`；其餘四個版位仍為 Pending。OM 控制台、Excel 工單與首頁入口尚未整合。
 - 原始 SPX 專案不屬於 SBS 執行依賴，且不得由 SBS 修改。
 
 ## 本機啟動
@@ -15,7 +15,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 [`啟動 SBS 生成器（Chrome）.command`](<./啟動 SBS 生成器（Chrome）.command>)
 
-正式控制台使用 `http://127.0.0.1:4179/`。獨立版位 Manual Verification Viewer 使用 Port `4178`，各版位啟動檔位於 [`Apple/BN/launch/`](./Apple/BN/launch/)。
+正式控制台使用 `http://127.0.0.1:4179/`。BN 獨立版位 Manual Verification Viewer 使用 Port `4178`；OM `01_Ad2_Bottomstory` 沿用本機 HTTP Server，啟動檔位於 `Apple/OM/launch/`。
 
 啟動檔會確認 Port 4179 是否已有 SBS Server；若是同一 SBS 根目錄則沿用，若為其他程序則停止並提示，避免誤開其他專案。
 
@@ -34,7 +34,8 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 - [AI Handoff](./docs/AI-HANDOFF.md)：交接、修改範圍與驗證原則。
 - [Changelog](./docs/CHANGELOG.md)：SBS 建立後的主要功能與架構調整。
 - [Apple 曝光資源 BN 正式規格](./Apple/BN/docs/Apple_曝光資源BN_正式規格.md)：六個版位的現行實作規格。
+- [Apple - OM 正式規格](./Apple/OM/docs/Apple_OM_正式規格.md)：五個 OM 版位的 Living Spec 與實作狀態。
 
 ## 維護界線
 
-修改前先閱讀正式文件並檢查實際程式。未經 Jamie 授權，不修改原始 SPX、不建立 OM、不重構無關功能、不改變已驗收版位規格，也不執行 Git、Commit 或 Push。
+修改前先閱讀正式文件並檢查實際程式。未經 Jamie 授權，不修改原始 SPX、不開始下一個 OM 版位、不重構無關功能、不改變已驗收版位規格，也不執行 Git、Commit 或 Push。

@@ -23,17 +23,22 @@ SBS/
     │   ├── css/                       # 控制台、BN 與商品編輯器共用 CSS
     │   ├── js/                        # 共用控制、Renderer、Preview、Export 等
     │   └── vendor/                    # JSZip、pako、UPNG、UTIF、SheetJS 與 License
-    └── BN/
+    ├── BN/
         ├── console.html               # BN 正式控制台入口
         ├── assets/                    # BN 對位圖與 IG 掛標
         ├── js/                        # BN registry、descriptor、匯入、Workspace、Export 設定
         ├── launch/                    # 六個獨立 Viewer 啟動檔與 viewer.html
         └── docs/                      # 本版位正式規格
+    └── OM/
+        ├── assets/                    # OM Logo、對位圖與後續版位素材
+        ├── js/                        # OM descriptor 與版位 Renderer 接線
+        ├── launch/                    # 已完成版位的獨立 Viewer 與啟動檔
+        └── docs/                      # OM Living Spec
 ```
 
 ## 入口與控制台
 
-根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 入口保留且停用，`Apple/OM/` 尚未建立。
+根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前只完成 `01_Ad2_Bottomstory` 的獨立 Viewer，未建立 OM 控制台。
 
 `Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
 
@@ -50,6 +55,12 @@ SBS/
 `Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 使用，未來 OM 應優先沿用，不應複製第二套核心。
 
 `Apple/shared/assets/` 保存 Apple 授權經銷商黑／白 Logo。`Apple/shared/vendor/` 保存 JSZip、pako、UPNG、UTIF、SheetJS 及各自 License。
+
+### OM 專屬
+
+- `01_Ad2_Bottomstory` 的 descriptor、Viewer、啟動檔與 OM 素材。
+- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；其餘四個版位尚為 Pending。
+- OM 尚未接入控制台、Excel 工單、首頁入口或完整 Workspace 整合。
 
 ### BN 專屬
 
@@ -79,7 +90,9 @@ Preview → renderLayoutToCanvas()
 
 `preview.js` 只負責呼叫正式 Renderer、掛上 Canvas 與等比縮放；Manual Verification Viewer 的對位圖是 DOM overlay，不進 Canvas、不進 Export。
 
-商品原始圖片以 Data URL 保存在 `productComposition.items[]`，每個 item 保留 `sourceName`、intrinsic size、Alpha Bounds、x／y、scale、rotation、zIndex。Renderer 依 760×527 共用構圖映射至各版位 `productImage.box`，保留透明像素與圖層順序。Mall HBN 與 SCBN 另以 `productScales` 保存版位獨立縮放比例。
+商品原始圖片以 Data URL 保存在 `productComposition.items[]`，每個 item 保留 `sourceName`、intrinsic size、Alpha Bounds、x／y、scale、rotation、zIndex。shared editor、Renderer 與 layout engine 透過 `compositionSize` 使用同一座標基準：BN 未指定時維持 760×527；OM 呼叫端指定 657×486，直接等比映射至版位 `productImage.box`，不經 BN 中間尺寸映射。尺寸不污染其他 editor instance，也不改變 BN 預設行為。
+
+`compositionSize` 同步影響 editor／overlay Canvas、CSS aspect ratio、pointer 座標、移動、縮放、旋轉、邊界限制、自動排列、validation、商品 Renderer 與 layout engine。BN 與 OM 共用同一套商品圖片編輯器，不複製 editor。
 
 商品編輯器採 Draft State／Committed State；Confirm 才更新 workspace，Cancel 不影響已確認構圖。支援新增、替換、刪除、Alpha Bounds、拖曳、等比例縮放、旋轉、重疊、圖層排序、群組移動／縮放、Undo／Redo、快捷鍵與恢復自動排列。
 
