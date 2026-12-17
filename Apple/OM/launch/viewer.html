@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apple OM — 01_Ad2_Bottomstory 校稿 Viewer</title>
+  <title>Apple OM 校稿 Viewer</title>
   <link rel="stylesheet" href="../../shared/css/online-bn.css">
   <link rel="stylesheet" href="../../shared/css/product-composition-editor.css">
   <style>
@@ -24,13 +24,61 @@
 <body>
   <main class="om-shell">
     <header class="om-bar">
-      <strong>Apple OM｜01_Ad2_Bottomstory 校稿</strong>
+      <strong data-om-title>Apple OM 校稿 Viewer</strong>
       <label><input type="checkbox" data-om-overlay> 顯示對位圖</label>
       <label>透明度 <input type="range" data-om-opacity min="10" max="90" value="50"></label>
       <p class="om-status" data-om-status></p>
     </header>
     <div class="om-columns"><section class="om-preview" data-om-preview></section><aside class="om-controls" data-om-controls></aside></div>
   </main>
-  <script type="module" src="../js/om-ad2.js"></script>
+  <script type="module">
+    const layoutModules = Object.freeze({
+      "01-ad2-bottomstory": Object.freeze({
+        title: "01_Ad2_Bottomstory",
+        module: new URL("../js/om-ad2.js", import.meta.url).href
+      }),
+      "02-pixnet-sidesticker-260x480": Object.freeze({
+        title: "02_pixnet_sidesticker_260x480",
+        module: new URL("../js/om-pixnet-sidesticker-260x480.js", import.meta.url).href
+      }),
+      "03-pixnet-sidesticker-672x560": Object.freeze({
+        title: "03_pixnet_sidesticker_672x560",
+        module: new URL("../js/om-pixnet-sidesticker-672x560.js", import.meta.url).href
+      })
+    });
+    const requestedLayoutId = new URLSearchParams(location.search).get("layout");
+    const selectedLayout = requestedLayoutId ? layoutModules[requestedLayoutId] : null;
+    const title = document.querySelector("[data-om-title]");
+    const status = document.querySelector("[data-om-status]");
+    const controls = document.querySelector("[data-om-controls]");
+    const preview = document.querySelector("[data-om-preview]");
+
+    function failClosed(message) {
+      document.title = "Apple OM 校稿 Viewer — 載入失敗";
+      title.textContent = "Apple OM 校稿 Viewer";
+      status.textContent = message;
+      status.classList.add("is-error");
+      controls.replaceChildren();
+      preview.replaceChildren();
+      document.querySelectorAll("[data-om-overlay], [data-om-opacity]").forEach((input) => {
+        input.disabled = true;
+      });
+    }
+
+    if (!selectedLayout) {
+      failClosed(
+        requestedLayoutId
+          ? `無效的版位參數：${requestedLayoutId}。`
+          : "缺少必要的 layout 版位參數。"
+      );
+    } else {
+      document.title = `Apple OM — ${selectedLayout.title} 校稿 Viewer`;
+      title.textContent = `Apple OM｜${selectedLayout.title} 校稿`;
+      import(selectedLayout.module).catch((error) => {
+        console.error("OM Viewer 版位載入失敗。", error);
+        failClosed(`版位載入失敗：${error.message}`);
+      });
+    }
+  </script>
 </body>
 </html>
