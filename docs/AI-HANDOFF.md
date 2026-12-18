@@ -4,9 +4,9 @@
 
 SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
-Apple - OM 01–07 Renderer、首頁入口及 01–05 控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
+Apple - OM 01–08 Renderer、首頁入口及 01–05 控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
 
-目前 HEAD：`ff6314c890308b9a783d008cacdde632c232bd79`。最新 Code Commit：`feat(om): implement Google Pmax 1200x628 renderer`；Parent：`d48132c86aeaec22640f13159338e03e9d5b536e`。本次提交完成 OM 07 Renderer、共用 Viewer dispatch、對位圖與 Chrome 啟動檔。
+目前 HEAD：`dffb4c6bef9b56cdc500372ed855b2c5f7654241`。最新 Code Commit：`feat(om): implement Google Pmax 1200x1200 renderer`；Parent：`7645431d17b4ccd9ec4b78c8c875ec2712c6647f`。本次提交完成 OM 08 Renderer、共用 Viewer dispatch、對位圖與 Chrome 啟動檔。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -43,6 +43,8 @@ Apple - OM 01–07 Renderer、首頁入口及 01–05 控制台串聯均完成 J
 - OM 06 descriptor：`Apple/OM/js/layout-06-google-pmax-960x1200.js`、`Apple/OM/js/om-google-pmax-960x1200.js`
 - OM 07 layout query：`viewer.html?layout=07-google-pmax-1200x628`
 - OM 07 descriptor：`Apple/OM/js/layout-07-google-pmax-1200x628.js`、`Apple/OM/js/om-google-pmax-1200x628.js`
+- OM 08 layout query：`viewer.html?layout=08-google-pmax-1200x1200`
+- OM 08 descriptor：`Apple/OM/js/layout-08-google-pmax-1200x1200.js`、`Apple/OM/js/om-google-pmax-1200x1200.js`
 - OM 控制台：`Apple/OM/console.html`、`Apple/OM/js/registry.js`、`Apple/OM/js/console-om.js`；入口為 `Apple/OM/console.html?item=om&style=om-default`
 - 禁用詞：`js/banwords.js`，資料為 `assets/banwords.xlsx`
 
@@ -50,7 +52,7 @@ Apple - OM 01–07 Renderer、首頁入口及 01–05 控制台串聯均完成 J
 
 - 先讀實際程式、descriptor 與相關測試／路徑，再提出影響範圍。
 - 只做需求直接需要的最小修改，沿用既有架構，不重新設計、不過度工程化、不重構無關程式。
-- 七個已驗收版位的 Canvas、字體、座標、CTA、Logo、商品範圍、輸出契約及操作邏輯不可自行改動。
+- 八個已驗收版位的 Canvas、字體、座標、CTA、Logo、商品範圍、輸出契約及操作邏輯不可自行改動。
 - 不把 Manual Verification Viewer 的 overlay 當成正式 Renderer 或 Export 功能。
 - 不修改原始 `/Users/jamie/Documents/SPX`，也不依賴 `SPX/快速取件`。
 - 不自行制定未確認的 OM 規格、Excel 欄位或輸出格式；後續版位須先更新 OM Living Spec。
@@ -78,11 +80,13 @@ OM 06 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品
 
 OM 07 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×628 Canvas、對位圖、657×486 composition、商品框 `x=609,y=129,w=564,h=418`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 07 尚未串聯正式控制台。
 
+OM 08 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×1200 Canvas、對位圖、657×486 composition、商品框 `x=201,y=566,w=798,h=591`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 08 尚未串聯正式控制台。
+
 已知延期問題：metadata 寫入失敗時的容量合規／完整輸出合規狀態仍未充分分離；UPNG 特殊情境、超限 fallback、壓縮錯誤、metadata 錯誤、無有效 PNG 的故障注入，以及 BN／OM 統一輸出政策尚未完成。
 
 ## 後續 Apple - OM 方向
 
-OM 01–07 Renderer 已完成，OM 01–05 控制台串聯及 OM 03／05 商品大小調整均已完成。後續仍應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 orchestration、descriptor、設定、素材與輸出契約；不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
+OM 01–08 Renderer 已完成，OM 01–05 控制台串聯及 OM 03／05 商品大小調整均已完成。後續仍應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 orchestration、descriptor、設定、素材與輸出契約；不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
 
 OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Commit 05 納入；後續不得修改、移動或重新編碼。
 
@@ -90,7 +94,7 @@ OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Co
 
 後續共用輸出政策 Pending：分離容量、metadata、圖片有效性與完整輸出合規狀態；壓縮失敗或容量超限但圖片有效時允許下載並優先保留有效無損 fallback；無有效圖片時阻止下載；整批 ZIP 將有效但超限圖片放入「需人工壓縮」資料夾，全部合規時不建立空資料夾；保留 Workspace JSON 並統一 BN／OM PNG／JPG 輸出政策。以上待 OM 01–09 版位及控制台整合完成後，於整批下載整合階段連同 BN 處理。
 
-OM 01–07 Renderer 已完成，OM 01–05 控制台串聯已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個待製作版位為 OM 08 `Google_Pmax_1200x1200`；OM 06–09 控制台串聯、Excel 工單、Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
+OM 01–08 Renderer 已完成，OM 01–05 控制台串聯已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個待製作版位為 OM 09 `CPAS_1080x1080`；OM 06–09 控制台串聯、Excel 工單、Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
 
 ## 文件與變更
 

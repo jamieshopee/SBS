@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 九個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–07 Renderer、首頁入口及既有 01–05 控制台串聯已完成；OM 06–09 的控制台串聯、Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–08 Renderer、首頁入口及既有 01–05 控制台串聯已完成；OM 06–09 的控制台串聯、Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
 
 ## 2. 九個版位總表
 
@@ -16,8 +16,8 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 | 04_Taboola_1067x600 | 1067×600 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 05_Taboola_1067x1067 | 1067×1067 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 06_Google_Pmax_960x1200 | 960×1200 | JPG | 小於 5 MB | 無 | 已完成、Jamie 驗收 PASS |
-| 07_Google_Pmax_1200x628 | 1200×628 | JPG | 小於 5 MB | 待製作 | Pending |
-| 08_Google_Pmax_1200x1200 | 1200×1200 | JPG | 小於 5 MB | 待製作 | Pending |
+| 07_Google_Pmax_1200x628 | 1200×628 | JPG | 小於 5 MB | 無 | 已完成、Jamie 驗收 PASS |
+| 08_Google_Pmax_1200x1200 | 1200×1200 | JPG | 小於 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 09_CPAS_1080x1080 | 1080×1080 | JPG | 小於 300 MB | 待製作 | Pending |
 
 ## 2.1 OM 控制台整合
@@ -373,6 +373,43 @@ arrowOffsetX: 2.5555555555555556
 - `node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 - Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
 
+### 3.12 08_Google_Pmax_1200x1200 已完成規格
+
+#### 3.12.1 基本輸出與色彩
+
+- Canvas：1200×1200 px。
+- 正式輸出格式：固定 JPG；容量小於 5 MB；72 DPI。
+- Encoder、壓縮、容量控制、metadata、下載及 ZIP 整合尚未實作及驗證，均為 Deferred/Pending，不宣稱輸出驗收 PASS。
+- 預設背景：`#f8f8f8`；主標、副標、小字：`#000000`。
+- CTA：無，不建立 CTA descriptor、控制項或繪製。
+
+#### 3.12.2 文字、Logo 與定位
+
+| 欄位 | 字型 | Photoshop pt | Canvas pt | 字數上限 | 定位矩形 |
+|---|---|---:|---:|---:|---|
+| 主標 | ShopeeNotoSans(content)-Medium | 87 | 65.25 | 8 | `x=201,y=253,w=799,h=82` |
+| 副標 | ShopeeNotoSans(content)-Bold | 112 | 84 | 7 | `x=201,y=349,w=799,h=110` |
+| 小字 | ShopeeNotoSans(content)-Medium | 48 | 36 | 14 | `x=201,y=477,w=799,h=46` |
+
+- Apple Logo：`x=201,y=152,w=799,h=82`；直式蝦皮 Logo：`x=1022,y=27,w=136,h=185`。
+- Apple Logo、主標、副標、小字均水平置中；沿用 OM 05 的黑白／橘白 Logo 連動及 contain 邏輯。
+- 對位圖：`Apple/OM/assets/對位/Google_Pmax_1200x1200.png`，尺寸 1200×1200；僅供 Viewer overlay 校稿，不進正式 Renderer。
+
+#### 3.12.3 商品圖片與對位
+
+- OM composition 基準：`657×486`。
+- 商品框：`x=201,y=566,w=798,h=591`。
+- 等比映射比例：`1.2146118721461188`；映射尺寸約 `798×590.3013698630137 px`；水平偏移 `0`；垂直置中偏移約 `0.34931506849312655 px`。
+- 不新增商品大小滑桿；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
+
+#### 3.12.4 共用 Viewer、啟動檔與驗收
+
+- 共用 Viewer：`Apple/OM/launch/viewer.html?layout=08-google-pmax-1200x1200`。
+- Descriptor：`Apple/OM/js/layout-08-google-pmax-1200x1200.js`；Entry JS：`Apple/OM/js/om-google-pmax-1200x1200.js`。
+- Chrome 啟動檔：`Apple/OM/launch/啟動 08_Google_Pmax_1200x1200（Chrome）.command`，沿用 Port 4179；Git mode `100755`。
+- `node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
+- Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
+
 ## 4. 商品圖片共用架構
 
 BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 各獨立版位由呼叫端指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
@@ -450,4 +487,6 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 07 範圍：新增 OM 06 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
 - Code Commit 08：`ff6314c890308b9a783d008cacdde632c232bd79`；message：`feat(om): implement Google Pmax 1200x628 renderer`；parent：`d48132c86aeaec22640f13159338e03e9d5b536e`。
 - Code Commit 08 範圍：新增 OM 07 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
-- OM 01–07 Renderer 均已完成並通過 Jamie 確認；OM 01–05 控制台串聯及 OM 03／05 商品大小調整已完成。OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。
+- Code Commit 09：`dffb4c6bef9b56cdc500372ed855b2c5f7654241`；message：`feat(om): implement Google Pmax 1200x1200 renderer`；parent：`7645431d17b4ccd9ec4b78c8c875ec2712c6647f`。
+- Code Commit 09 範圍：新增 OM 08 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
+- OM 01–08 Renderer 均已完成並通過 Jamie 確認；OM 01–05 控制台串聯及 OM 03／05 商品大小調整已完成。OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。

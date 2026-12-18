@@ -151,3 +151,15 @@
 - Encoder、壓縮、容量控制、metadata、下載、fallback、控制台串聯、共用輸出政策、Excel、Workspace 與整批 ZIP 維持 Deferred/Pending。
 - Code Commit：`ff6314c890308b9a783d008cacdde632c232bd79`；message：`feat(om): implement Google Pmax 1200x628 renderer`；parent：`d48132c86aeaec22640f13159338e03e9d5b536e`；5 files，4 A、1 M。
 - Current State：OM 01–07 Renderer 已完成；OM 控制台目前仍串聯 01–05；OM 08–09 Pending。下一個待製作版位為 `08_Google_Pmax_1200x1200`。
+
+## Apple - OM 08_Google_Pmax_1200x1200
+
+- 完成 `08_Google_Pmax_1200x1200` descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；Canvas 1200×1200，正式輸出規格固定為 JPG、小於 5 MB、72 DPI。
+- OM 08 使用 OM 共用 composition 基準 657×486，商品框為 `x=201,y=566,w=798,h=591`；等比映射比例 `1.2146118721461188`，映射尺寸約 `798×590.3013698630137 px`，水平偏移 `0`，垂直置中偏移約 `0.34931506849312655 px`。
+- Apple Logo、主標、副標、小字水平置中；直式蝦皮 Logo 使用既有橘／白連動及 contain 邏輯；本版位無 CTA，不新增商品大小滑桿。
+- 透過共用 `Apple/OM/launch/viewer.html?layout=08-google-pmax-1200x1200` 載入；對位圖僅供 Viewer overlay 校稿，不進正式 Renderer；OM 08 不提供單張下載 UI。
+- OM 08 啟動檔 `test -x`、`zsh -n` 通過，Git mode `100755`；HTTP smoke test 通過。
+- Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
+- Encoder、壓縮、容量控制、metadata、下載、fallback、控制台串聯、共用輸出政策、Excel、Workspace 與整批 ZIP 維持 Deferred/Pending。
+- Code Commit：`dffb4c6bef9b56cdc500372ed855b2c5f7654241`；message：`feat(om): implement Google Pmax 1200x1200 renderer`；parent：`7645431d17b4ccd9ec4b78c8c875ec2712c6647f`；5 files，4 A、1 M。
+- Current State：OM 01–08 Renderer 已完成；OM 控制台目前仍串聯 01–05；OM 09 Pending。下一個待製作版位為 `09_CPAS_1080x1080`。
