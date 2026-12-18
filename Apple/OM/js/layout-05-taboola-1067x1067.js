@@ -32,7 +32,10 @@ export const LAYOUT_05_TABOOLA_1067X1067 = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
   productImage: Object.freeze({
     compositionSize: Object.freeze({ width: 657, height: 486 }),
-    box: Object.freeze({ x: 205, y: 523, width: 657, height: 486 })
+    box: Object.freeze({ x: 205, y: 523, width: 657, height: 486 }),
+    scaling: Object.freeze({
+      maxBox: Object.freeze({ x: 61, y: 523, width: 945, height: 486 })
+    })
   }),
   colorFields: Object.freeze([
     Object.freeze({ id: "background", label: "背景色" }),

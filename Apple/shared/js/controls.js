@@ -468,9 +468,11 @@ export function mountControls(
     onCtaChange,
     onImportFile,
     onImportJson,
+    importDisabled = false,
     importStatus = "尚未匯入檔案",
     onReset,
     onExport,
+    exportDisabled = false,
     exportStatus = "",
     onExportBusyChange,
     banwordRules = null,
@@ -487,7 +489,7 @@ export function mountControls(
     importStatus,
     onImportFile,
     onImportJson,
-    disabled: Boolean(banwordLoadError)
+    disabled: Boolean(banwordLoadError) || importDisabled
   });
   const productImageControl = layout.productImage !== undefined
     ? createProductImageSection({
@@ -503,7 +505,7 @@ export function mountControls(
     onExport,
     exportStatus,
     exportBusy: false,
-    disabled: Boolean(banwordLoadError)
+    disabled: Boolean(banwordLoadError) || exportDisabled
   });
 
   const logoControl = layout.logo !== undefined && layout.logo.fixedVariant === undefined

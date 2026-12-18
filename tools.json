@@ -5,7 +5,6 @@
   },
   {
     "name": "Apple - OM",
-    "path": "Apple/OM/console.html",
-    "disabled": true
+    "path": "Apple/OM/console.html?item=om&style=om-default"
   }
 ]

@@ -27,6 +27,9 @@ const registryModule = consoleConfig.registryUrl
 const onlineBnModuleUrl = consoleConfig.onlineBnModuleUrl
   ? new URL(consoleConfig.onlineBnModuleUrl, document.baseURI).href
   : null;
+const omModuleUrl = consoleConfig.omModuleUrl
+  ? new URL(consoleConfig.omModuleUrl, document.baseURI).href
+  : null;
 let getItem;
 let getStyle;
 let validateRegistry;
@@ -45,7 +48,7 @@ const OM_MOUNT_ERROR_MESSAGE = "OM 版位載入失敗。";
 const ONLINE_BN_ITEM_ID = "online-bn";
 const ONLINE_BN_MODULE_URL = onlineBnModuleUrl;
 const OM_ITEM_ID = "om";
-const OM_MODULE_URL = "../02_OM/js/console-om.js";
+const OM_MODULE_URL = omModuleUrl;
 const LIVE_ITEM_ID = "live";
 const LIVE_MODULE_URL = "../03_直播/js/console-live-01.js";
 
@@ -88,6 +91,7 @@ async function mountOnlineBnLayouts(style) {
 }
 
 async function mountOmLayouts(style) {
+  if (!OM_MODULE_URL) throw new Error("OM 控制台模組設定缺失。");
   const module = await import(OM_MODULE_URL);
   await module.mountOm({
     styleId: style.id,
@@ -115,7 +119,7 @@ async function mountLive01(style) {
 
 async function render() {
   try {
-    if (!registryModule || !ONLINE_BN_MODULE_URL) throw new Error("控制台配置缺失。");
+    if (!registryModule || (!ONLINE_BN_MODULE_URL && !OM_MODULE_URL)) throw new Error("控制台配置缺失。");
     ({ getItem, getStyle, validateRegistry } = await import(registryModule));
     validateRegistry();
   } catch (error) {
@@ -165,9 +169,13 @@ async function render() {
     return;
   }
 
-  itemColumnTitle.textContent = item.id === ONLINE_BN_ITEM_ID ? "曝光資源" : item.name;
+  itemColumnTitle.textContent = item.id === ONLINE_BN_ITEM_ID || item.id === OM_ITEM_ID
+    ? "曝光資源"
+    : item.name;
   backLink.href = styleSelectionHref(item);
-  consoleShell.dataset.consoleItem = item.id;
+  // OM 使用與 BN 相同的最終 shell variant；版位 orchestration 仍由 OM
+  // 自己的 module 負責，這裡只沿用 BN 已驗收的 shell 幾何與標題狀態。
+  consoleShell.dataset.consoleItem = item.id === OM_ITEM_ID ? ONLINE_BN_ITEM_ID : item.id;
 
   errorView.hidden = true;
   consoleShell.hidden = false;
