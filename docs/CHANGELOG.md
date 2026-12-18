@@ -163,3 +163,15 @@
 - Encoder、壓縮、容量控制、metadata、下載、fallback、控制台串聯、共用輸出政策、Excel、Workspace 與整批 ZIP 維持 Deferred/Pending。
 - Code Commit：`dffb4c6bef9b56cdc500372ed855b2c5f7654241`；message：`feat(om): implement Google Pmax 1200x1200 renderer`；parent：`7645431d17b4ccd9ec4b78c8c875ec2712c6647f`；5 files，4 A、1 M。
 - Current State：OM 01–08 Renderer 已完成；OM 控制台目前仍串聯 01–05；OM 09 Pending。下一個待製作版位為 `09_CPAS_1080x1080`。
+
+## Apple - OM 09_CPAS_1080x1080
+
+- 完成 `09_CPAS_1080x1080` descriptor、entry JS、CPAS 橘／白素材、對位 PNG 與 Chrome 啟動檔；Canvas 1080×1080，正式輸出規格固定為 JPG、小於 300 MB、72 DPI。
+- OM 09 使用 OM 共用 composition 基準 657×486，商品框為 `x=208,y=540,w=664,h=493`；等比映射比例 `1.0106544901065448`，映射尺寸約 `664×491.1780821917808 px`，水平偏移 `0`，垂直置中偏移約 `0.9109589041096058 px`。
+- Apple Logo、主標、副標、小字水平置中；CPAS 素材使用既有 1035×1053 RGBA 透明畫布，包含右上 CPAS 掛標及左下蝦皮 Logo，依 Apple Logo 黑／白模式切換橘／白素材；本版位無 CTA，不新增商品大小滑桿。
+- 透過共用 `Apple/OM/launch/viewer.html?layout=09-cpas-1080x1080` 載入；對位圖僅供 Viewer overlay 校稿，不進正式 Renderer；OM 09 不提供單張下載 UI。
+- OM 09 啟動檔 `test -x`、`zsh -n` 通過，Git mode `100755`；HTTP smoke test 通過。
+- Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
+- Encoder、壓縮、容量控制、metadata、下載、fallback、控制台串聯、共用輸出政策、Excel、Workspace 與整批 ZIP 維持 Deferred/Pending。
+- Code Commit：`4a74ed0467a2be56babe29d9bc593868f0a93a39`；message：`feat(om): implement CPAS 1080x1080 renderer`；parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`；7 files，6 A、1 M。
+- Current State：OM 01–09 Renderer 已完成；OM 控制台目前仍串聯 01–05；沒有待製作 Renderer。下一個開發項目為將 OM 06–09 一次串聯至既有 OM 正式控制台。

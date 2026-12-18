@@ -62,9 +62,9 @@ SBS/
 ### OM 專屬
 
 - `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600` 與 `05_Taboola_1067x1067` 各自保留 descriptor、entry JS、啟動檔與 OM 素材。
-- `Apple/OM/launch/viewer.html` 是 OM 01–08 版位共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04／05／06／07／08 不提供單張下載 UI。
+- `Apple/OM/launch/viewer.html` 是 OM 01–09 版位共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04／05／06／07／08／09 不提供單張下載 UI。
 - OM 04 啟動檔新增後必須確認 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`；`zsh -n` 單獨不代表可雙擊執行。
-- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；01–08 已完成 Renderer 與人工驗收，09 Pending。
+- OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；01–09 已完成 Renderer 與人工驗收，沒有待製作 Renderer。
 - OM 已接入首頁入口及專屬控制台，但目前控制台僅串聯 01–05；06–09、Excel 工單、完整 Workspace、整批下載及 BN／OM 共用輸出政策仍 Deferred，控制項保留 BN UI 位置並停用。
 
 ### BN 專屬
@@ -133,7 +133,7 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 
 `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`。JSON 保存 active／visible layout、文字、顏色、Logo mode、商品原始圖片 Data URL、完整 composition、Mall HBN／SCBN scale、CTA 與匯入來源。JSON 匯入先完整驗證，成功後才提交。
 
-`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 控制台已建立但不提供單張下載；OM 正式整批下載、共用輸出政策與「需人工壓縮」ZIP 分類尚未實作，OM 06／07／08 Viewer 及後續 09 Viewer 也不新增單張下載。
+`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 控制台已建立但不提供單張下載；OM 正式整批下載、共用輸出政策與「需人工壓縮」ZIP 分類尚未實作，OM 06／07／08／09 Viewer 也不新增單張下載。
 
 ## 全平台禁用詞
 
