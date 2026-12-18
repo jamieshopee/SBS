@@ -127,3 +127,15 @@
 - Encoder、壓縮、容量控制、metadata、下載、fallback、共用輸出政策、控制台、工單、Workspace 與整批 ZIP 維持 Deferred/Pending。
 - Code Commit：`a7200acb1aceeda29117beb2a9a6e72517c4fcfd`；message：`feat(om): implement Taboola 1067x1067`；5 files，4 A、1 M。
 - Apple OM 五個 Renderer 均已完成；下一個工作方向為控制台及整合需求盤點，不再新增第六個版位。
+
+## Apple - OM 06_Google_Pmax_960x1200
+
+- 完成 `06_Google_Pmax_960x1200` descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；Canvas 960×1200，正式輸出規格固定為 JPG、小於 5 MB、72 DPI。
+- OM 06 使用 OM 共用 composition 基準 657×486，商品框為 `x=110,y=595,w=741,h=550`；等比映射比例 `1.1278538812785388`，映射尺寸約 `741×548.1369863013699 px`，水平偏移 `0`，垂直置中偏移約 `0.931506849315042 px`。
+- Apple Logo、主標、副標、小字水平置中；直式蝦皮 Logo 使用既有橘／白連動及 contain 邏輯；本版位無 CTA，不新增商品大小滑桿。
+- 透過共用 `Apple/OM/launch/viewer.html?layout=06-google-pmax-960x1200` 載入；對位圖僅供 Viewer overlay 校稿，不進正式 Renderer；OM 06 不提供單張下載 UI。
+- OM 06 啟動檔 `test -x`、`zsh -n` 通過，Git mode `100755`；HTTP smoke test 通過。
+- Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作均 PASS。
+- Encoder、壓縮、容量控制、metadata、下載、fallback、控制台串聯、共用輸出政策、Excel、Workspace 與整批 ZIP 維持 Deferred/Pending。
+- Code Commit：`4bffeda81470e03253732d80eabe7709c2c7f970`；message：`feat(om): implement Google Pmax 960x1200 renderer`；parent：`c721150190eb0027d81836174e640f5a8b540907`；5 files，4 A、1 M。
+- Current State：OM 01–06 Renderer 已完成；OM 控制台目前仍串聯 01–05；OM 07–09 Pending。下一個待製作版位為 `07_Google_Pmax_1200x628`。

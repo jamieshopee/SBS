@@ -2,11 +2,11 @@
 
 ## 1. 文件範圍與狀態
 
-本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 五個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
+本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 九個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 五個獨立版位、首頁入口及控制台串聯已完成；Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–06 Renderer、首頁入口及既有 01–05 控制台串聯已完成；OM 06–09 的控制台串聯、Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
 
-## 2. 五個版位總表
+## 2. 九個版位總表
 
 | 顯示／輸出名稱 | Canvas | 格式 | 檔案大小 | CTA | 狀態 |
 |---|---:|---|---|---|---|
@@ -15,16 +15,20 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 | 03_pixnet_sidesticker_672x560 | 672×560 | JPG | 小於 153,600 bytes | 「立即逛」 | 已完成、Jamie 驗收 PASS |
 | 04_Taboola_1067x600 | 1067×600 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 05_Taboola_1067x1067 | 1067×1067 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
+| 06_Google_Pmax_960x1200 | 960×1200 | JPG | 小於 5 MB | 無 | 已完成、Jamie 驗收 PASS |
+| 07_Google_Pmax_1200x628 | 1200×628 | JPG | 小於 5 MB | 待製作 | Pending |
+| 08_Google_Pmax_1200x1200 | 1200×1200 | JPG | 小於 5 MB | 待製作 | Pending |
+| 09_CPAS_1080x1080 | 1080×1080 | JPG | 小於 300 MB | 待製作 | Pending |
 
 ## 2.1 OM 控制台整合
 
 - 正式入口：`Apple/OM/console.html?item=om&style=om-default`。
 - OM 使用專屬 orchestration：`Apple/OM/js/registry.js` 與 `Apple/OM/js/console-om.js`，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 及操作方式。
-- 左側主標為「ＯＭ」；五個版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
-- 五個 OM Renderer 均已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
+- 左側主標為「ＯＭ」；目前五個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
+- OM 01–05 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。OM 06–09 尚未串聯控制台。
 - OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel、Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
 
-OM 控制台不改寫五個既有 Renderer，也不改變既有版位視覺規格。
+OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
 
 ## 3. 01_Ad2_Bottomstory 已完成規格
 
@@ -152,7 +156,7 @@ arrowOffsetX: 1
 - 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
 - 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
 - 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
-- OM 控制台已完成；工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
+- OM 01–05 控制台已完成；OM 06–09 控制台串聯、工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
 
 ### 3.7 03_pixnet_sidesticker_672x560 已完成規格
 
@@ -295,6 +299,43 @@ arrowOffsetX: 2.5555555555555556
 - 啟動檔 `test -x`、`zsh -n` 通過，Git mode `100755`；Jamie 實際雙擊 Chrome 啟動 PASS。
 - Jamie 人工驗收：文字、Logo、視覺定位、顏色、Logo 黑白連動、對位圖、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset 及商品編輯器與 Viewer 1:1 構圖一致性均 PASS。
 
+### 3.10 06_Google_Pmax_960x1200 已完成規格
+
+#### 3.10.1 基本輸出與色彩
+
+- Canvas：960×1200 px。
+- 正式輸出格式：固定 JPG；容量小於 5 MB；72 DPI。
+- Encoder、壓縮、容量控制、metadata、下載及 ZIP 整合尚未實作及驗證，均為 Deferred/Pending，不宣稱輸出驗收 PASS。
+- 預設背景：`#f8f8f8`；主標、副標、小字：`#000000`。
+- CTA：無，不建立 CTA descriptor、控制項或繪製。
+
+#### 3.10.2 文字、Logo 與定位
+
+| 欄位 | 字型 | Photoshop pt | Canvas pt | 字數上限 | 定位矩形 |
+|---|---|---:|---:|---:|---|
+| 主標 | ShopeeNotoSans(content)-Medium | 78 | 58.5 | 8 | `x=125,y=310,w=710,h=73` |
+| 副標 | ShopeeNotoSans(content)-Bold | 100 | 75 | 7 | `x=125,y=395,w=710,h=98` |
+| 小字 | ShopeeNotoSans(content)-Medium | 43 | 32.25 | 14 | `x=125,y=509,w=710,h=41` |
+
+- Apple Logo：`x=125,y=220,w=710,h=73`；直式蝦皮 Logo：`x=802,y=24,w=120,h=165`。
+- Apple Logo、主標、副標、小字均水平置中；沿用 OM 05 的黑白／橘白 Logo 連動及 contain 邏輯。
+- 對位圖：`Apple/OM/assets/對位/Google_Pmax_960x1200.png`，尺寸 960×1200；僅供 Viewer overlay 校稿，不進正式 Renderer。
+
+#### 3.10.3 商品圖片與對位
+
+- OM composition 基準：`657×486`。
+- 商品框：`x=110,y=595,w=741,h=550`。
+- 等比映射比例：`1.1278538812785388`；映射尺寸約 `741×548.1369863013699 px`；水平偏移 `0`；垂直置中偏移約 `0.931506849315042 px`。
+- 不新增商品大小滑桿；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
+
+#### 3.10.4 共用 Viewer、啟動檔與驗收
+
+- 共用 Viewer：`Apple/OM/launch/viewer.html?layout=06-google-pmax-960x1200`。
+- Descriptor：`Apple/OM/js/layout-06-google-pmax-960x1200.js`；Entry JS：`Apple/OM/js/om-google-pmax-960x1200.js`。
+- Chrome 啟動檔：`Apple/OM/launch/啟動 06_Google_Pmax_960x1200（Chrome）.command`，沿用 Port 4179；Git mode `100755`。
+- `node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
+- Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
+
 ## 4. 商品圖片共用架構
 
 BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 各獨立版位由呼叫端指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
@@ -368,4 +409,6 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 05 範圍：5 files，4 A、1 M；新增 OM 05 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer；stat：`210 insertions(+)`；啟動檔 Git mode `100755`。
 - Code Commit 06：`228043fbe4a76f71c10c206fad53445363bec3d4`；message：`feat(om): integrate console and per-layout product scaling`；parent：`b41ed764704e811e015931b95a538f9df1acad6f`。
 - Code Commit 06 範圍：新增 OM 控制台、registry 與 orchestration；修改首頁入口、shared console bootstrap、optional disabled controls，以及 OM 03／05 商品大小設定，共 8 files。
-- OM 01／02／03／04／05 Renderer、首頁入口、控制台串聯及 OM 03／05 商品大小調整均已完成並通過 Jamie 確認；不等同整套 Apple OM 生成器、Excel 工單、完整 Workspace、整批輸出或 Production Release 已完成。上述整合仍 Deferred/Pending。
+- Code Commit 07：`4bffeda81470e03253732d80eabe7709c2c7f970`；message：`feat(om): implement Google Pmax 960x1200 renderer`；parent：`c721150190eb0027d81836174e640f5a8b540907`。
+- Code Commit 07 範圍：新增 OM 06 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
+- OM 01–06 Renderer 均已完成並通過 Jamie 確認；OM 01–05 控制台串聯及 OM 03／05 商品大小調整已完成。OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。
