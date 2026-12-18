@@ -12,7 +12,9 @@ import { getCompositionScaleLimit } from "../../shared/js/product-composition.js
 import { createPreviewController } from "../../shared/js/preview.js";
 import { mountControls } from "../../shared/js/controls.js";
 import { openProductCompositionEditor } from "../../shared/js/product-composition-editor.js";
-import { loadBanwordRules } from "../../../js/banwords.js";
+import { applyBanwordsToValues, loadBanwordRules } from "../../../js/banwords.js";
+import { parseOmWorkOrderCandidate } from "./work-order-import.js";
+import { validateTextValues } from "../../shared/js/text-validation.js";
 
 const LAYOUTS = Object.freeze([
   LAYOUT_01_AD2_BOTTOMSTORY,
@@ -80,7 +82,9 @@ function createWorkspace() {
     productImage: null,
     productComposition: null,
     productScales: Object.fromEntries(LAYOUTS.map((layout) => [layout.id, 1])),
-    cta: first.cta ? { ...first.cta } : null
+    cta: first.cta ? { ...first.cta } : null,
+    vendorName: "",
+    outputs: {}
   };
 }
 
@@ -100,6 +104,9 @@ export async function mountOm({ styleId, mounts }) {
   let previewWheelLockedUntil = 0;
   let previewWheelBusy = false;
   let pending = Promise.resolve();
+  let visibleLayouts = [...LAYOUTS];
+  let importStatus = banwordLoadError ? `禁用詞資料載入失敗：${banwordLoadError}` : "尚未匯入檔案";
+  let importedSourceName = null;
   const buttons = new Map();
 
   const requestRender = () => {
@@ -126,11 +133,63 @@ export async function mountOm({ styleId, mounts }) {
   }
 
   function renderLayoutList() {
-    mounts.layoutList.replaceChildren(...LAYOUTS.map((layout) => buttons.get(layout.id)));
+    visibleLayouts.forEach((layout, index) => {
+      const button = buttons.get(layout.id);
+      button.textContent = `${String(index + 1).padStart(2, "0")}_${layout.name.replace(/^\d+_/, "")}`;
+    });
+    mounts.layoutList.replaceChildren(...visibleLayouts.map((layout) => buttons.get(layout.id)));
     buttons.forEach((button, id) => {
       if (id === activeLayout?.id) button.setAttribute("aria-current", "true");
       else button.removeAttribute("aria-current");
     });
+  }
+
+  function setVisibleLayouts(selectedLayoutIds) {
+    const selected = new Set(selectedLayoutIds ?? []);
+    visibleLayouts = selected.size === 0
+      ? [...LAYOUTS]
+      : LAYOUTS.filter((layout) => selected.has(layout.id));
+    renderLayoutList();
+  }
+
+  function setImportStatus(value) {
+    importStatus = value;
+    controls?.setImportStatus(value);
+  }
+
+  async function importWorkOrder(file) {
+    if (banwordLoadError || !banwordRules) {
+      setImportStatus(`禁用詞資料尚未成功載入，無法匯入：${banwordLoadError ?? "未知錯誤"}`);
+      return;
+    }
+    setImportStatus(`正在匯入：${file.name}`);
+    try {
+      const XLSX = globalThis.XLSX;
+      const candidate = await parseOmWorkOrderCandidate(file, XLSX);
+      const banwordResult = applyBanwordsToValues(candidate.text, banwordRules);
+      const checkedText = banwordResult.text;
+      LAYOUTS.forEach((layout) => validateTextValues(checkedText, layout.textOrder.map((fieldId) => layout.text[fieldId])));
+      workspace.text = { ...workspace.text, ...checkedText };
+      workspace.vendorName = checkedText.vendorName ?? "";
+      workspace.colors = { ...workspace.colors, ...candidate.colors };
+      workspace.outputs = candidate.outputs;
+      importedSourceName = file.name;
+      setVisibleLayouts(candidate.selectedLayoutIds);
+      if (visibleLayouts.length === 0) setVisibleLayouts([]);
+      if (!visibleLayouts.some((layout) => layout.id === activeLayout.id)) {
+        await activate(visibleLayouts[0]);
+      } else {
+        state = createState(activeLayout);
+        mountCurrentControls();
+        await requestRender();
+      }
+      const warningText = banwordResult.warnings
+        .map(({ fieldId, messages }) => `${fieldId}：${messages.join("；")}`)
+        .join("；");
+      setImportStatus(warningText ? `已匯入：${file.name}；${warningText}` : `已匯入：${file.name}`);
+    } catch (error) {
+      setImportStatus(error instanceof Error ? error.message : "Excel 工單匯入失敗。");
+    }
   }
 
   async function editComposition() {
@@ -207,10 +266,9 @@ export async function mountOm({ styleId, mounts }) {
         requestRender();
       },
       onCtaChange: (value) => { workspace.cta = { ...value, text: activeLayout.cta.defaultText }; },
-      onImportFile: () => {},
+      onImportFile: importWorkOrder,
       onImportJson: () => {},
-      importDisabled: true,
-      importStatus: "尚未匯入檔案",
+      importStatus,
       onReset: resetWorkspace,
       onExport: () => {},
       exportDisabled: true,
@@ -218,6 +276,10 @@ export async function mountOm({ styleId, mounts }) {
       banwordRules,
       banwordLoadError
     });
+    const jsonInput = controls.root.querySelector("#obn-workspace-json-file");
+    const jsonLabel = controls.root.querySelector('label[for="obn-workspace-json-file"]');
+    if (jsonInput) jsonInput.disabled = true;
+    if (jsonLabel) jsonLabel.setAttribute("aria-disabled", "true");
     return controls;
   }
 
@@ -236,6 +298,8 @@ export async function mountOm({ styleId, mounts }) {
   async function resetWorkspace() {
     if (!window.confirm("確定要重設工作區域嗎？已編輯的文字、顏色與商品構圖將回到初始狀態。此操作無法復原。")) return;
     workspace = createWorkspace();
+    importedSourceName = null;
+    setVisibleLayouts([]);
     state = createState(activeLayout);
     mountCurrentControls();
     await requestRender();
@@ -260,25 +324,25 @@ export async function mountOm({ styleId, mounts }) {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     const target = event.target instanceof Element ? event.target.closest(".obn-layout-button") : null;
     if (!target) return;
-    const index = LAYOUTS.findIndex((layout) => layout.id === activeLayout.id);
-    const next = Math.max(0, Math.min(LAYOUTS.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)));
+    const index = visibleLayouts.findIndex((layout) => layout.id === activeLayout.id);
+    const next = Math.max(0, Math.min(visibleLayouts.length - 1, index + (event.key === "ArrowUp" ? -1 : 1)));
     if (next === index) return;
     event.preventDefault();
-    activate(LAYOUTS[next]).then(() => buttons.get(LAYOUTS[next].id)?.focus()).catch(console.error);
+    activate(visibleLayouts[next]).then(() => buttons.get(visibleLayouts[next].id)?.focus()).catch(console.error);
   }
 
   function handlePreviewWheel(event) {
     if (event.ctrlKey || event.metaKey || compositionEditorOpen) return;
     const offset = event.deltaY > 0 ? 1 : event.deltaY < 0 ? -1 : 0;
-    const index = LAYOUTS.findIndex((layout) => layout.id === activeLayout.id);
-    const next = Math.max(0, Math.min(LAYOUTS.length - 1, index + offset));
+    const index = visibleLayouts.findIndex((layout) => layout.id === activeLayout.id);
+    const next = Math.max(0, Math.min(visibleLayouts.length - 1, index + offset));
     if (!offset || next === index) return;
     const now = performance.now();
     if (previewWheelBusy || now < previewWheelLockedUntil) { event.preventDefault(); return; }
     event.preventDefault();
     previewWheelBusy = true;
     previewWheelLockedUntil = now + 400;
-    activate(LAYOUTS[next]).catch(console.error).finally(() => { previewWheelBusy = false; });
+    activate(visibleLayouts[next]).catch(console.error).finally(() => { previewWheelBusy = false; });
   }
 
   mounts.layoutList.addEventListener("keydown", handleLayoutKeydown);
