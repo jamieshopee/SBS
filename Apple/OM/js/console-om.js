@@ -3,6 +3,10 @@ import { LAYOUT_02_PIXNET_SIDESTICKER_260X480 } from "./layout-02-pixnet-sidesti
 import { LAYOUT_03_PIXNET_SIDESTICKER_672X560 } from "./layout-03-pixnet-sidesticker-672x560.js";
 import { LAYOUT_04_TABOOLA_1067X600 } from "./layout-04-taboola-1067x600.js";
 import { LAYOUT_05_TABOOLA_1067X1067 } from "./layout-05-taboola-1067x1067.js";
+import { LAYOUT_06_GOOGLE_PMAX_960X1200 } from "./layout-06-google-pmax-960x1200.js";
+import { LAYOUT_07_GOOGLE_PMAX_1200X628 } from "./layout-07-google-pmax-1200x628.js";
+import { LAYOUT_08_GOOGLE_PMAX_1200X1200 } from "./layout-08-google-pmax-1200x1200.js";
+import { LAYOUT_09_CPAS_1080X1080 } from "./layout-09-cpas-1080x1080.js";
 import { createInitialState, getStyleData } from "../../shared/js/layout-engine.js";
 import { getCompositionScaleLimit } from "../../shared/js/product-composition.js";
 import { createPreviewController } from "../../shared/js/preview.js";
@@ -15,14 +19,20 @@ const LAYOUTS = Object.freeze([
   LAYOUT_02_PIXNET_SIDESTICKER_260X480,
   LAYOUT_03_PIXNET_SIDESTICKER_672X560,
   LAYOUT_04_TABOOLA_1067X600,
-  LAYOUT_05_TABOOLA_1067X1067
+  LAYOUT_05_TABOOLA_1067X1067,
+  LAYOUT_06_GOOGLE_PMAX_960X1200,
+  LAYOUT_07_GOOGLE_PMAX_1200X628,
+  LAYOUT_08_GOOGLE_PMAX_1200X1200,
+  LAYOUT_09_CPAS_1080X1080
 ]);
 const CONSOLE_STYLE_ID = "om-default";
 const LAYOUT_STYLE_ID = "default";
 const COMPOSITION_SIZE = Object.freeze({ width: 657, height: 486 });
 const SCALABLE_LAYOUT_IDS = new Set([
   LAYOUT_03_PIXNET_SIDESTICKER_672X560.id,
-  LAYOUT_05_TABOOLA_1067X1067.id
+  LAYOUT_05_TABOOLA_1067X1067.id,
+  LAYOUT_06_GOOGLE_PMAX_960X1200.id,
+  LAYOUT_08_GOOGLE_PMAX_1200X1200.id
 ]);
 const STYLESHEET_URL = new URL("../../shared/css/online-bn.css", import.meta.url);
 const SHEETJS_URL = new URL("../../shared/vendor/xlsx.full.min.js", import.meta.url);

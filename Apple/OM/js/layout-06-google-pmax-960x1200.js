@@ -32,7 +32,10 @@ export const LAYOUT_06_GOOGLE_PMAX_960X1200 = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
   productImage: Object.freeze({
     compositionSize: Object.freeze({ width: 657, height: 486 }),
-    box: Object.freeze({ x: 110, y: 595, width: 741, height: 550 })
+    box: Object.freeze({ x: 110, y: 595, width: 741, height: 550 }),
+    scaling: Object.freeze({
+      maxBox: Object.freeze({ x: 55, y: 596, width: 850, height: 548 })
+    })
   }),
   colorFields: Object.freeze([
     Object.freeze({ id: "background", label: "背景色" }),
