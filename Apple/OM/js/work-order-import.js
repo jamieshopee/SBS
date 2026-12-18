@@ -83,6 +83,7 @@ export function extractOmValues(sheet) {
     subtitle: readText(sheet, "B15"),
     small1: readText(sheet, "B16")
   };
+  const productFileName = readText(sheet, "B17");
   const validatedText = validateTextValues(text, TEXT_FIELDS);
   const colors = Object.fromEntries(
     COLOR_CELLS.map((cell) => [cell.key, normalizeColor(rawAddressValue(sheet, cell.address), cell)])
@@ -95,7 +96,7 @@ export function extractOmValues(sheet) {
       mimeType: layout.mimeType
     })])
   );
-  return { selectedLayoutIds, text: validatedText, colors, outputs };
+  return { selectedLayoutIds, text: validatedText, productFileName, colors, outputs };
 }
 
 export async function parseOmWorkOrderCandidate(file, XLSX) {

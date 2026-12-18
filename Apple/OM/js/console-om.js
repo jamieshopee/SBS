@@ -15,6 +15,13 @@ import { openProductCompositionEditor } from "../../shared/js/product-compositio
 import { applyBanwordsToValues, loadBanwordRules } from "../../../js/banwords.js";
 import { parseOmWorkOrderCandidate } from "./work-order-import.js";
 import { validateTextValues } from "../../shared/js/text-validation.js";
+import { exportWorkspace } from "../../shared/js/export.js";
+import {
+  getWorkspaceFileName,
+  parseWorkspaceJson,
+  serializeWorkspace
+} from "./workspace-json.js";
+import { getOutputConfig } from "./export-config.js";
 
 const LAYOUTS = Object.freeze([
   LAYOUT_01_AD2_BOTTOMSTORY,
@@ -84,7 +91,8 @@ function createWorkspace() {
     productScales: Object.fromEntries(LAYOUTS.map((layout) => [layout.id, 1])),
     cta: first.cta ? { ...first.cta } : null,
     vendorName: "",
-    outputs: {}
+    outputs: {},
+    workOrder: null
   };
 }
 
@@ -173,6 +181,16 @@ export async function mountOm({ styleId, mounts }) {
       workspace.vendorName = checkedText.vendorName ?? "";
       workspace.colors = { ...workspace.colors, ...candidate.colors };
       workspace.outputs = candidate.outputs;
+      workspace.workOrder = {
+        sourceName: file.name,
+        status: "",
+        vendorName: checkedText.vendorName ?? "",
+        productFileName: candidate.productFileName,
+        text: structuredClone(checkedText),
+        colors: structuredClone(candidate.colors),
+        selectedLayoutIds: [...candidate.selectedLayoutIds],
+        outputs: structuredClone(candidate.outputs)
+      };
       importedSourceName = file.name;
       setVisibleLayouts(candidate.selectedLayoutIds);
       if (visibleLayouts.length === 0) setVisibleLayouts([]);
@@ -186,9 +204,92 @@ export async function mountOm({ styleId, mounts }) {
       const warningText = banwordResult.warnings
         .map(({ fieldId, messages }) => `${fieldId}：${messages.join("；")}`)
         .join("；");
-      setImportStatus(warningText ? `已匯入：${file.name}；${warningText}` : `已匯入：${file.name}`);
+      const status = warningText ? `已匯入：${file.name}；${warningText}` : `已匯入：${file.name}`;
+      workspace.workOrder.status = status;
+      setImportStatus(status);
     } catch (error) {
       setImportStatus(error instanceof Error ? error.message : "Excel 工單匯入失敗。");
+    }
+  }
+
+  async function importWorkspace(file) {
+    if (banwordLoadError || !banwordRules) {
+      setImportStatus(`禁用詞資料尚未成功載入，無法匯入：${banwordLoadError ?? "未知錯誤"}`);
+      return;
+    }
+    setImportStatus(`正在匯入：${file.name}`);
+    try {
+      const candidate = parseWorkspaceJson(await file.text(), {
+        currentStyleId: styleId,
+        getLayout: (layoutId) => LAYOUTS.find((layout) => layout.id === layoutId) ?? null,
+        layoutIds: LAYOUTS.map((layout) => layout.id),
+        banwordRules
+      });
+      workspace = structuredClone(candidate.workspace);
+      importedSourceName = candidate.sourceName;
+      setVisibleLayouts(candidate.visibleLayoutIds);
+      const nextLayout = LAYOUTS.find((layout) => layout.id === candidate.activeLayoutId) ?? LAYOUTS[0];
+      if (nextLayout.id !== activeLayout.id) {
+        await activate(visibleLayouts.includes(nextLayout) ? nextLayout : visibleLayouts[0] ?? nextLayout);
+      } else {
+        state = createState(activeLayout);
+        mountCurrentControls();
+        await requestRender();
+      }
+      setImportStatus(candidate.importStatus || `已匯入：${file.name}`);
+    } catch (error) {
+      setImportStatus(error instanceof Error ? error.message : "JSON 暫存檔匯入失敗。");
+    }
+  }
+
+  async function runExport() {
+    if (banwordLoadError || !banwordRules) {
+      controls?.setExportStatus(`下載已停用：禁用詞資料載入失敗：${banwordLoadError ?? "未知錯誤"}`);
+      return;
+    }
+    const banwordResult = applyBanwordsToValues(workspace.text ?? {}, banwordRules);
+    if (banwordResult.blocked) {
+      controls?.setExportStatus(`下載已阻擋：${banwordResult.warnings.map(({ fieldId, messages }) => `${fieldId}：${messages.join("；")}`).join("；")}`);
+      return;
+    }
+    controls?.setExportStatus("正在建立完整專案…");
+    try {
+      const outputByLayoutId = Object.fromEntries(
+        visibleLayouts.map((layout) => [layout.id, getOutputConfig(layout.id, workspace.outputs)])
+      );
+      const exportWorkspaceSnapshot = structuredClone({
+        ...workspace,
+        text: banwordResult.text,
+        outputs: Object.fromEntries(
+          visibleLayouts.map((layout) => [layout.id, {
+            ...outputByLayoutId[layout.id],
+            extension: outputByLayoutId[layout.id].format
+          }])
+        )
+      });
+      const result = await exportWorkspace({
+        styleId: LAYOUT_STYLE_ID,
+        layouts: visibleLayouts,
+        workspace: exportWorkspaceSnapshot,
+        activeLayoutId: activeLayout.id,
+        visibleLayoutIds: visibleLayouts.map((layout) => layout.id),
+        sourceName: importedSourceName,
+        importStatus,
+        serialize: serializeWorkspace,
+        workspaceStyleId: CONSOLE_STYLE_ID,
+        outputByLayoutId,
+        filePrefix: "Apple_OM_",
+        manualCompressionFolder: "需人工壓縮"
+      });
+      const manualCount = result.outputs.filter((output) => !output.withinLimit).length;
+      const metadataWarnings = result.outputs.filter((output) => !output.metadataOk).length;
+      const notices = [];
+      if (manualCount > 0) notices.push(`${manualCount} 個圖片需人工壓縮`);
+      if (metadataWarnings > 0) notices.push(`${metadataWarnings} 個圖片 72 DPI metadata 未完整寫入`);
+      const suffix = notices.length ? `；${notices.join("；")}` : "";
+      controls?.setExportStatus(`已下載：Apple_OM_${result.dateCode}.zip${suffix}`);
+    } catch (error) {
+      controls?.setExportStatus(error instanceof Error ? `下載失敗：${error.message}` : "下載完整專案失敗。");
     }
   }
 
@@ -267,19 +368,15 @@ export async function mountOm({ styleId, mounts }) {
       },
       onCtaChange: (value) => { workspace.cta = { ...value, text: activeLayout.cta.defaultText }; },
       onImportFile: importWorkOrder,
-      onImportJson: () => {},
+      onImportJson: importWorkspace,
       importStatus,
       onReset: resetWorkspace,
-      onExport: () => {},
-      exportDisabled: true,
+      onExport: runExport,
+      exportDisabled: false,
       exportStatus: "",
       banwordRules,
       banwordLoadError
     });
-    const jsonInput = controls.root.querySelector("#obn-workspace-json-file");
-    const jsonLabel = controls.root.querySelector('label[for="obn-workspace-json-file"]');
-    if (jsonInput) jsonInput.disabled = true;
-    if (jsonLabel) jsonLabel.setAttribute("aria-disabled", "true");
     return controls;
   }
 
@@ -299,6 +396,7 @@ export async function mountOm({ styleId, mounts }) {
     if (!window.confirm("確定要重設工作區域嗎？已編輯的文字、顏色與商品構圖將回到初始狀態。此操作無法復原。")) return;
     workspace = createWorkspace();
     importedSourceName = null;
+    setImportStatus("尚未匯入檔案");
     setVisibleLayouts([]);
     state = createState(activeLayout);
     mountCurrentControls();
@@ -354,6 +452,15 @@ export async function mountOm({ styleId, mounts }) {
     getActiveLayout: () => activeLayout,
     getState: () => state,
     getWorkspace: () => structuredClone(workspace),
+    getWorkspaceJson: () => serializeWorkspace({
+      styleId,
+      activeLayoutId: activeLayout.id,
+      visibleLayoutIds: visibleLayouts.map((layout) => layout.id),
+      workspace: structuredClone(workspace),
+      sourceName: importedSourceName,
+      importStatus
+    }),
+    getWorkspaceFileName,
     requestRender,
     dispose() {
       preview?.dispose();

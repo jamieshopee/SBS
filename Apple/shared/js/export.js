@@ -81,35 +81,111 @@ function patchPngDpiBytes(source, dpi) {
   let position = 0; parts.forEach((part) => { result.set(part, position); position += part.length; });
   return result;
 }
-async function encodeJpeg(canvas, maxBytes) {
-  if (maxBytes === null) return canvasToBlob(canvas, "image/jpeg", 1.0);
-  const full = await canvasToBlob(canvas, "image/jpeg", 1.0);
-  if (full.size <= maxBytes) return full;
-  let low = 0.05; let high = 1.0;
-  const floorBlob = await canvasToBlob(canvas, "image/jpeg", low);
-  if (floorBlob.size > maxBytes) throw new Error(`JPG 在最低品質下仍超過 ${maxBytes} bytes。`);
-  let best = floorBlob;
-  for (let step = 0; step < 10; step += 1) {
-    const quality = (low + high) / 2;
-    const candidate = await canvasToBlob(canvas, "image/jpeg", quality);
-    if (candidate.size <= maxBytes) { best = candidate; low = quality; } else high = quality;
+function patchJpegDpiBytes(source, dpi) {
+  if (source.length < 2 || source[0] !== 0xff || source[1] !== 0xd8) {
+    throw new Error("JPEG 檔案結構無效。");
   }
-  return best;
+  const app0 = new Uint8Array([
+    0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01,
+    0x01, (dpi >>> 8) & 0xff, dpi & 0xff, (dpi >>> 8) & 0xff, dpi & 0xff, 0x00, 0x00
+  ]);
+  const result = new Uint8Array(source.length + app0.length);
+  result.set(source.subarray(0, 2), 0);
+  result.set(app0, 2);
+  result.set(source.subarray(2), 2 + app0.length);
+  return result;
 }
-async function encodePng(canvas, maxBytes) {
-  const native = await canvasToBlob(canvas, "image/png");
-  const patched = new Blob([patchPngDpiBytes(new Uint8Array(await native.arrayBuffer()), 72)], { type: "image/png" });
-  if (patched.size <= maxBytes) return patched;
+
+async function addJpegCandidate(candidates, label, canvas, quality) {
+  try {
+    const native = await canvasToBlob(canvas, "image/jpeg", quality);
+    try {
+      const bytes = patchJpegDpiBytes(new Uint8Array(await native.arrayBuffer()), 72);
+      candidates.push({ label, quality, blob: new Blob([bytes], { type: "image/jpeg" }), metadataOk: true });
+    } catch (error) {
+      candidates.push({ label, quality, blob: native, metadataOk: false, warning: `72 DPI metadata 寫入失敗：${error.message}` });
+    }
+  } catch (error) {
+    candidates.push({ label, quality, error: error instanceof Error ? error.message : "JPEG 編碼失敗。" });
+  }
+}
+
+async function encodeJpegCandidates(canvas, maxBytes) {
+  const candidates = [];
+  await addJpegCandidate(candidates, "JPEG 原始品質", canvas, 1.0);
+  if (maxBytes !== null && candidates[0]?.blob?.size > maxBytes) {
+    let low = 0.05;
+    let high = 1.0;
+    await addJpegCandidate(candidates, "JPEG 最低品質", canvas, low);
+    for (let step = 0; step < 10; step += 1) {
+      const quality = (low + high) / 2;
+      const before = candidates.length;
+      await addJpegCandidate(candidates, `JPEG 品質 ${quality.toFixed(4)}`, canvas, quality);
+      const candidate = candidates[candidates.length - 1];
+      if (candidates.length === before || !candidate.blob) {
+        high = quality;
+      } else if (candidate.blob.size <= maxBytes) {
+        low = quality;
+      } else {
+        high = quality;
+      }
+    }
+  }
+  return candidates.filter((candidate) => candidate.blob);
+}
+
+async function encodePngCandidates(canvas) {
+  const candidates = [];
+  const addCandidate = async (label, bytes) => {
+    try {
+      const patched = patchPngDpiBytes(bytes, 72);
+      candidates.push({ label, blob: new Blob([patched], { type: "image/png" }), metadataOk: true });
+    } catch (error) {
+      candidates.push({
+        label,
+        blob: new Blob([bytes], { type: "image/png" }),
+        metadataOk: false,
+        warning: `${label} 72 DPI metadata 寫入失敗：${error.message}`
+      });
+    }
+  };
+  try {
+    const native = await canvasToBlob(canvas, "image/png");
+    await addCandidate("原生 PNG", new Uint8Array(await native.arrayBuffer()));
+  } catch (_error) {
+    // 繼續嘗試 UPNG 備援。
+  }
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("瀏覽器無法讀取 Canvas 2D context。");
-  const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-  const lossless = globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 0);
-  const losslessBlob = new Blob([patchPngDpiBytes(new Uint8Array(lossless), 72)], { type: "image/png" });
-  if (losslessBlob.size <= maxBytes) return losslessBlob;
-  const optimized = globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 256);
-  const optimizedBlob = new Blob([patchPngDpiBytes(new Uint8Array(optimized), 72)], { type: "image/png" });
-  if (optimizedBlob.size > maxBytes) throw new Error(`PNG 壓縮後仍超過 ${maxBytes} bytes。`);
-  return optimizedBlob;
+  if (context && globalThis.UPNG) {
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+    try { await addCandidate("UPNG 無損 PNG", new Uint8Array(globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 0))); } catch (_error) { /* keep other candidates */ }
+    try { await addCandidate("UPNG 256 色 PNG", new Uint8Array(globalThis.UPNG.encode([imageData.data.buffer], canvas.width, canvas.height, 256))); } catch (_error) { /* keep other candidates */ }
+  }
+  return candidates;
+}
+
+function chooseCandidate(candidates, maxBytes) {
+  if (!candidates.length) throw new Error("圖片編碼失敗，沒有有效圖片可供備援。");
+  const compliant = maxBytes === null
+    ? candidates[0]
+    : candidates.filter((candidate) => candidate.blob.size <= maxBytes)
+      .sort((a, b) => (b.quality ?? 1) - (a.quality ?? 1))[0];
+  const selected = compliant ?? [...candidates].sort((a, b) => a.blob.size - b.blob.size)[0];
+  const warnings = candidates.flatMap((candidate) => candidate.warning ? [candidate.warning] : []);
+  return {
+    ...selected,
+    valid: selected.blob.size > 0,
+    withinLimit: maxBytes === null || selected.blob.size <= maxBytes,
+    bytes: selected.blob.size,
+    warning: warnings.join("；")
+  };
+}
+
+async function encodeOutput(canvas, output) {
+  const candidates = output.mimeType === "image/png"
+    ? await encodePngCandidates(canvas)
+    : await encodeJpegCandidates(canvas, output.maxBytes);
+  return chooseCandidate(candidates, output.maxBytes);
 }
 
 // Standalone Viewer 專用：重用既有 PNG encoder，保留所有有效 fallback。
@@ -207,21 +283,48 @@ function stateForLayout(layout, styleId, workspace) {
   return state;
 }
 
-export async function exportWorkspace({ styleId, layouts, workspace, activeLayoutId, visibleLayoutIds, sourceName, serialize, outputByLayoutId }) {
+export async function exportWorkspace({
+  styleId,
+  layouts,
+  workspace,
+  activeLayoutId,
+  visibleLayoutIds,
+  sourceName,
+  importStatus = null,
+  serialize,
+  workspaceStyleId = styleId,
+  outputByLayoutId,
+  filePrefix = "Apple曝光資源_",
+  manualCompressionFolder = "需人工壓縮"
+}) {
   await ensureExportVendors();
   const snapshot = structuredClone(workspace);
   const dateCode = localDateCode();
   const zip = new globalThis.JSZip();
+  const outputResults = [];
   for (const layout of layouts) {
     const output = outputByLayoutId?.[layout.id];
     if (!output) throw new Error(`缺少 ${layout.id} 的輸出設定。`);
     const canvas = await renderLayoutToCanvas({ layout, styleId, state: stateForLayout(layout, styleId, snapshot) });
-    const blob = output.mimeType === "image/png" ? await encodePng(canvas, output.maxBytes) : await encodeJpeg(canvas, output.maxBytes);
-    if (output.maxBytes !== null && blob.size > output.maxBytes) throw new Error(`${layout.name} 輸出超過 ${output.maxBytes} bytes。`);
-    zip.file(output.fileName, blob);
+    const result = await encodeOutput(canvas, output);
+    if (!result.valid) throw new Error(`${layout.name} 沒有有效圖片可供輸出。`);
+    const destination = result.withinLimit ? output.fileName : `${manualCompressionFolder}/${output.fileName}`;
+    zip.file(destination, result.blob);
+    outputResults.push({
+      layoutId: layout.id,
+      fileName: output.fileName,
+      destination,
+      format: output.format,
+      mimeType: output.mimeType,
+      bytes: result.bytes,
+      withinLimit: result.withinLimit,
+      metadataOk: result.metadataOk,
+      encoder: result.label,
+      warning: result.warning
+    });
   }
-  zip.file(`Apple曝光資源_${dateCode}.json`, serialize({ styleId, activeLayoutId, visibleLayoutIds, workspace: snapshot, sourceName }));
+  zip.file(`${filePrefix}${dateCode}.json`, serialize({ styleId: workspaceStyleId, activeLayoutId, visibleLayoutIds, workspace: snapshot, sourceName, importStatus }));
   const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
-  triggerDownload(blob, `Apple曝光資源_${dateCode}.zip`);
-  return { dateCode, entries: layouts.length + 1 };
+  triggerDownload(blob, `${filePrefix}${dateCode}.zip`);
+  return { dateCode, entries: layouts.length + 1, outputs: outputResults };
 }
