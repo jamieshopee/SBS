@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 五個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 目前已完成五個獨立版位；OM 控制台、Excel 工單、首頁入口、完整 OM Workspace 整合及跨版位構圖一致性驗證尚未完成。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 五個獨立版位、首頁入口及控制台串聯已完成；Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
 
 ## 2. 五個版位總表
 
@@ -15,6 +15,16 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 | 03_pixnet_sidesticker_672x560 | 672×560 | JPG | 小於 153,600 bytes | 「立即逛」 | 已完成、Jamie 驗收 PASS |
 | 04_Taboola_1067x600 | 1067×600 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
 | 05_Taboola_1067x1067 | 1067×1067 | JPG | 建議小於 1 MB，最大 5 MB | 無 | 已完成、Jamie 驗收 PASS |
+
+## 2.1 OM 控制台整合
+
+- 正式入口：`Apple/OM/console.html?item=om&style=om-default`。
+- OM 使用專屬 orchestration：`Apple/OM/js/registry.js` 與 `Apple/OM/js/console-om.js`，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 及操作方式。
+- 左側主標為「ＯＭ」；五個版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
+- 五個 OM Renderer 均已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
+- OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel、Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
+
+OM 控制台不改寫五個既有 Renderer，也不改變既有版位視覺規格。
 
 ## 3. 01_Ad2_Bottomstory 已完成規格
 
@@ -62,7 +72,7 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 - 共用 Viewer：`Apple/OM/launch/viewer.html?layout=01-ad2-bottomstory`。
 - Chrome 啟動檔：`Apple/OM/launch/啟動 01_Ad2_Bottomstory（Chrome）.command`。
 - 沿用 SBS 本機 HTTP Server 與 4179；不建立第二套 Server。
-- 本版位使用共用 Viewer，不接 OM 控制台、Excel 工單或首頁入口。
+- 本版位使用共用 Viewer；OM 控制台另由共用 orchestration 載入，本版位規格不重複定義控制台 UI。
 
 ## 3.6 02_pixnet_sidesticker_260x480 已完成規格
 
@@ -142,7 +152,7 @@ arrowOffsetX: 1
 - 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
 - 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
 - 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
-- 尚未完成 OM 控制台、工單、完整 Workspace、整批下載及跨版位整合。
+- OM 控制台已完成；工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
 
 ### 3.7 03_pixnet_sidesticker_672x560 已完成規格
 
@@ -305,6 +315,14 @@ BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不�
 
 Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important; }`，使 shared Tooltip 的 `display:grid` 覆蓋 hidden 狀態。修正只加入 OM Viewer 的區域 hidden 規則，保留 shared Tooltip 的 mouseenter、focus、離開及失焦行為。
 
+### 4.2 控制台商品構圖與版位大小
+
+- OM 控制台以同一份 page-memory `workspace.productComposition` 跨五個版位保存商品構圖，呼叫端明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。
+- OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，導致回落至 BN 預設 760×527；已在 OM orchestration 修正。shared 商品編輯器、BN 預設及 BN 程式未修改。
+- OM 03 原始商品框為 `x=178,y=238,w=316,h=234`，最大商品框為 `x=36,y=238,w=600,h=234`。
+- OM 05 原始商品框為 `x=205,y=523,w=657,h=486`，最大商品框為 `x=61,y=523,w=945,h=486`。
+- OM 03／05 各自保存商品大小比例，切換版位時保留，Reset 恢復 100%；OM 01／02／04 不顯示商品大小滑桿。159% 與 143% 僅為技術測試觀察值，不是固定正式最大比例。
+
 ## 5. 驗證狀態
 
 ### Codex 自動化／技術驗證
@@ -348,4 +366,6 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 04 stat：`210 insertions(+)`。
 - Code Commit 05：`a7200acb1aceeda29117beb2a9a6e72517c4fcfd`；message：`feat(om): implement Taboola 1067x1067`；parent：`ffa913e0b88c85f40d11339c003f5aae5cdd4b56`。
 - Code Commit 05 範圍：5 files，4 A、1 M；新增 OM 05 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer；stat：`210 insertions(+)`；啟動檔 Git mode `100755`。
-- OM 01／02／03／04／05 Renderer 均已完成並通過 Jamie Manual Validation；不等同 Apple OM 控制台、Workspace、整批輸出或 Production Release 已完成。OM 控制台、工單、完整 Workspace、整批下載及跨版位整合仍 Deferred/Pending。
+- Code Commit 06：`228043fbe4a76f71c10c206fad53445363bec3d4`；message：`feat(om): integrate console and per-layout product scaling`；parent：`b41ed764704e811e015931b95a538f9df1acad6f`。
+- Code Commit 06 範圍：新增 OM 控制台、registry 與 orchestration；修改首頁入口、shared console bootstrap、optional disabled controls，以及 OM 03／05 商品大小設定，共 8 files。
+- OM 01／02／03／04／05 Renderer、首頁入口、控制台串聯及 OM 03／05 商品大小調整均已完成並通過 Jamie 確認；不等同整套 Apple OM 生成器、Excel 工單、完整 Workspace、整批輸出或 Production Release 已完成。上述整合仍 Deferred/Pending。

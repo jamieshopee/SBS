@@ -105,5 +105,5 @@ Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕�
 - 六個版位已通過 Jamie 視覺及功能人工驗收。
 - 正式控制台 Port 4179；獨立 Viewer Port 4178。
 - 對位 overlay 僅供人工校稿，不參與正式輸出。
-- Apple - OM 尚未製作，不得視為已驗證。
+- Apple - OM 五個 Renderer、控制台串聯及 Jamie 人工驗收已完成；OM Excel、Workspace、整批 ZIP 與共用輸出政策仍屬獨立 Deferred/Pending 範圍，不影響本 BN 規格。
 - Excel／JSON／ZIP 的實際使用仍須維持既有 JSON version 2、輸出命名與容量契約。

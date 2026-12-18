@@ -6,7 +6,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 - Apple - 曝光資源（BN）已完成六個正式版位及人工驗收：DD Card BN、Mall HBN、C2C POPUP BN、IG限動、SCBN、AR。
 - 支援共用商品圖片構圖、個別商品變形、圖層排序、Undo／Redo、JSON 還原、ZIP 輸出、Excel 工單匯入與禁用詞檢查。
-- Apple - OM 五個獨立版位均已完成並通過 Jamie 人工驗收：`01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600`、`05_Taboola_1067x1067`。OM 控制台、Excel 工單、首頁入口、Workspace 與整批下載尚未整合。
+- Apple - OM 五個獨立版位、首頁入口及控制台串聯均已完成；控制台使用 BN UI shell 與 OM 專屬 orchestration。Excel 工單、Workspace JSON、整批 ZIP 與共用輸出政策仍為 Deferred/Pending。
 - 原始 SPX 專案不屬於 SBS 執行依賴，且不得由 SBS 修改。
 
 ## 本機啟動
@@ -22,11 +22,13 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 ## 基本操作
 
 1. 開啟 SBS 首頁。
-2. 選擇「Apple - 曝光資源」進入正式控制台。
+2. 選擇「Apple - 曝光資源」或「Apple - OM」進入對應正式控制台。
 3. 由左側切換版位，或在中央 Preview 滾輪切換可見版位。
 4. 於右側編輯文字、顏色、Logo 模式與商品構圖。
 5. 可匯入符合契約的 Excel 工單或既有 SBS JSON。
 6. 確認文案沒有未處理禁用詞後，下載完整專案 ZIP。
+
+Apple - OM 控制台路徑為 `Apple/OM/console.html?item=om&style=om-default`；OM Excel、Workspace、整批 ZIP 與輸出整合尚未開放，相關控制項保留 BN UI 位置並停用。
 
 ## 正式文件
 

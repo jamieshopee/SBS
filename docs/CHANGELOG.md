@@ -7,6 +7,17 @@
 - 將 SCBN 廠商名稱的 layout descriptor 上限由 8 統一為 9 字。
 - Excel、JSON、手動控制台及禁用詞替換後驗證均採用 9 字上限。
 
+## Apple - OM 控制台整合與商品大小調整
+
+- 啟用 Apple - OM 首頁入口及 `Apple/OM/console.html?item=om&style=om-default`；以 OM 專屬 orchestration 沿用 BN 最終 UI shell、`online-bn` variant、shared CSS 與控制項，左側主標為「ＯＭ」，長版位名稱自動換行。
+- 五個 OM Renderer 已接入控制台，OM 01／04／05 無 CTA，OM 02／03 保留固定「立即逛」CTA 顏色控制；OM 01／02 獨立 Viewer 下載入口暫時保留，OM 控制台不新增單張下載。
+- OM 控制台共用 page-memory `workspace.productComposition`，明確使用 OM `compositionSize` 657×486；Confirm 根因為 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE` 而回落 BN 760×527，已由 OM orchestration 修正，未修改 shared editor 或 BN。
+- OM 03 沿用原始商品框 `x=178,y=238,w=316,h=234`，最大框 `x=36,y=238,w=600,h=234`；OM 05 原始框 `x=205,y=523,w=657,h=486`，最大框 `x=61,y=523,w=945,h=486`。各版位比例獨立保存、切換保留、Reset 恢復 100%；OM 01／02／04 不顯示滑桿。159%／143%僅為技術測試觀察值，不是固定上限。
+- `Apple/shared/js/console.js` 增加向下相容的 OM bootstrap，`controls.js` 增加 optional disabled API；BN 未指定時維持原有行為，Apple/BN 程式未修改。
+- Jamie 已確認 OM 控制台入口、商品帶入、文字、換色及 OM 03／05 商品大小調整正常；未宣稱 BN 完整功能重新驗收。
+- Excel 工單、Workspace JSON、整批 ZIP、BN／OM 共用輸出政策、Encoder、壓縮、容量、metadata、fallback 與「需人工壓縮」分類維持 Deferred/Pending。
+- Code Commit：`228043fbe4a76f71c10c206fad53445363bec3d4`；message：`feat(om): integrate console and per-layout product scaling`；parent：`b41ed764704e811e015931b95a538f9df1acad6f`。
+
 ## Initial baseline
 
 - 建立 SBS 入口首頁與 `tools.json`。

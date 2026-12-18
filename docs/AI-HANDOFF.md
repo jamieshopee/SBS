@@ -4,9 +4,9 @@
 
 SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
-Apple - OM 五個獨立版位 `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600`、`05_Taboola_1067x1067` 均完成 Jamie 人工驗收。OM 控制台、Excel 工單、首頁入口、完整 Workspace 整合及跨版位構圖一致性驗證尚未完成。
+Apple - OM 五個獨立版位、首頁入口及控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell，Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
 
-目前 HEAD：`a7200acb1aceeda29117beb2a9a6e72517c4fcfd`。最新 Code Commit：`feat(om): implement Taboola 1067x1067`；Parent：`ffa913e0b88c85f40d11339c003f5aae5cdd4b56`。前一個 OM Code Commit 為 `d0f8d77ab96fc1588ec4bdcbf99a4da90fba4862`。
+目前 HEAD：`228043fbe4a76f71c10c206fad53445363bec3d4`。最新 Code Commit：`feat(om): integrate console and per-layout product scaling`；Parent：`b41ed764704e811e015931b95a538f9df1acad6f`。本次提交完成 OM 控制台串聯、OM 03／05 商品大小調整及相關 shared bootstrap／disabled API 相容修改。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -39,6 +39,7 @@ Apple - OM 五個獨立版位 `01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x
 - OM 04 descriptor：`Apple/OM/js/layout-04-taboola-1067x600.js`、`Apple/OM/js/om-taboola-1067x600.js`
 - OM 05 layout query：`viewer.html?layout=05-taboola-1067x1067`
 - OM 05 descriptor：`Apple/OM/js/layout-05-taboola-1067x1067.js`、`Apple/OM/js/om-taboola-1067x1067.js`
+- OM 控制台：`Apple/OM/console.html`、`Apple/OM/js/registry.js`、`Apple/OM/js/console-om.js`；入口為 `Apple/OM/console.html?item=om&style=om-default`
 - 禁用詞：`js/banwords.js`，資料為 `assets/banwords.xlsx`
 
 ## 開發原則
@@ -67,11 +68,13 @@ OM 03 Jamie Manual Validation：文字、Logo、CTA、單／雙／三商品智�
 
 OM 04 Jamie Manual Validation：視覺、文字、Logo、黑白連動、單／雙／三商品智慧型置入、個別商品移動／縮放／旋轉、Reset、商品編輯器與 Viewer 構圖一致性及 Chrome 雙擊啟動均 PASS。Codex Technical Verification：OM 04 Canvas 1067×600、對位圖、無 CTA、657×486 商品編輯器、Tooltip、OM 01／02／03 dispatch、`node --check`、`zsh -n`、`test -x` 與 `git diff --check` 通過；啟動檔 Git mode `100755`。OM 04 正式 JPG、容量、72 DPI、Encoder、metadata、下載及 ZIP 仍 Deferred，不得宣稱下載驗收完成。
 
+OM 控制台整合：Jamie 已確認 OM 入口、BN UI shell、五個版位切換、商品帶入、文字及換色正常；OM 03／05 商品大小滑桿、最大商品框、比例保存、版位切換與 Reset 正常。OM Confirm 尺寸根因為 OM orchestration 的 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，修正後明確使用 657×486；BN 仍使用 760×527。未宣稱 BN 完整功能重新驗收。
+
 已知延期問題：metadata 寫入失敗時的容量合規／完整輸出合規狀態仍未充分分離；UPNG 特殊情境、超限 fallback、壓縮錯誤、metadata 錯誤、無有效 PNG 的故障注入，以及 BN／OM 統一輸出政策尚未完成。
 
 ## 後續 Apple - OM 方向
 
-OM 五個 Renderer 均已完成。後續應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 descriptor、設定、素材與輸出契約；不得新增第六個版位，亦不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
+OM 五個 Renderer、首頁入口、控制台串聯及 OM 03／05 商品大小調整均已完成。後續仍應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 orchestration、descriptor、設定、素材與輸出契約；不得新增第六個版位，亦不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
 
 OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Commit 05 納入；後續不得修改、移動或重新編碼。
 
@@ -79,7 +82,7 @@ OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Co
 
 後續共用輸出政策 Pending：分離容量、metadata、圖片有效性與完整輸出合規狀態；壓縮失敗或容量超限但圖片有效時允許下載並優先保留有效無損 fallback；無有效圖片時阻止下載；整批 ZIP 將有效但超限圖片放入「需人工壓縮」資料夾，全部合規時不建立空資料夾；保留 Workspace JSON 並統一 BN／OM PNG／JPG 輸出政策。以上待五個 OM 獨立版位完成後，於控制台與整批下載整合階段連同 BN 處理。
 
-OM 五個版位 Renderer 均已完成，但不等同整套 Apple OM 生成器、控制台或正式 Release 已完成。下一個工作方向為 Apple OM 控制台及整合需求盤點；開始前必須先閱讀正式文件並盤點既有 BN 控制台與 OM 架構，Jamie 另行核准後才可 Coding。
+OM 五個版位 Renderer、控制台及商品大小調整均已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個工作方向為 OM Excel 工單匯入需求盤點；不得提前決定 Excel 欄位、Workspace schema 或 ZIP 實作方式，須由 Jamie 另行確認後才可 Coding。
 
 ## 文件與變更
 

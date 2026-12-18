@@ -31,14 +31,15 @@ SBS/
         └── docs/                      # 本版位正式規格
     └── OM/
         ├── assets/                    # OM Logo、對位圖與後續版位素材
-        ├── js/                        # OM descriptor 與版位 Renderer 接線
+        ├── console.html                # OM 控制台入口
+        ├── js/                        # OM registry、orchestration、descriptor 與 Renderer 接線
         ├── launch/                    # 共用 viewer.html 與各版位啟動檔
         └── docs/                      # OM Living Spec
 ```
 
 ## 入口與控制台
 
-根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`。Apple - OM 首頁入口仍未接入；目前完成五個獨立版位 Viewer：`01_Ad2_Bottomstory`、`02_pixnet_sidesticker_260x480`、`03_pixnet_sidesticker_672x560`、`04_Taboola_1067x600` 與 `05_Taboola_1067x1067`，未建立 OM 控制台。
+根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`，並將 Apple - OM 指向 `Apple/OM/console.html?item=om&style=om-default`。OM 由 `registry.js` 與 `console-om.js` 負責專屬 orchestration，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 與 controls；五個 Renderer 均已接入控制台。
 
 `Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
 
@@ -52,7 +53,7 @@ SBS/
 
 ### Apple 共用
 
-`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 與已完成的 OM 獨立 Viewer 使用，不應複製第二套核心。
+`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 與 OM 控制台／獨立 Viewer 使用，不應複製第二套核心。`controls.js` 支援向下相容的 optional disabled 設定；BN 未指定時維持原有行為。
 
 `layout-engine.js` 的 CTA Renderer 支援可選 `textOffsetY`，未指定時為 `0`，因此 BN 既有 descriptor 與輸出維持向下相容。`export.js` 另提供 OM standalone Viewer 使用的 `encodeStandalonePng()`；BN 原有 `exportWorkspace()` 呼叫方式與下載政策不變。
 
@@ -64,7 +65,7 @@ SBS/
 - `Apple/OM/launch/viewer.html` 是 OM 五個版位共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04／05 不提供單張下載 UI。
 - OM 04 啟動檔新增後必須確認 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`；`zsh -n` 單獨不代表可雙擊執行。
 - OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；五個版位均已完成 Renderer 與人工驗收。
-- OM 尚未接入控制台、Excel 工單、首頁入口或完整 Workspace 整合。
+- OM 已接入首頁入口及專屬控制台；Excel 工單、完整 Workspace、整批下載及 BN／OM 共用輸出政策仍 Deferred，控制項保留 BN UI 位置並停用。
 
 ### BN 專屬
 
@@ -98,6 +99,10 @@ Preview → renderLayoutToCanvas()
 
 `compositionSize` 同步影響 editor／overlay Canvas、CSS aspect ratio、pointer 座標、移動、縮放、旋轉、邊界限制、自動排列、validation、商品 Renderer 與 layout engine。BN 與 OM 共用同一套商品圖片編輯器，不複製 editor。
 
+OM 控制台以同一份 page-memory `workspace.productComposition` 跨五個版位保存商品構圖，明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。先前 OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，回落至 BN 預設 760×527；修正後 OM Confirm、editor validation 與 Renderer 均使用 657×486，未修改 shared editor 或 BN 預設。
+
+OM 03 與 OM 05 沿用 BN Mall HBN 的商品大小控制：OM 03 最大商品框為 `x=36,y=238,w=600,h=234`，OM 05 最大商品框為 `x=61,y=523,w=945,h=486`；各版位比例獨立保存，切換保留，Reset 恢復 100%，OM 01／02／04 不顯示滑桿。技術測試曾觀察 159% 與 143%，不代表固定正式上限。
+
 商品編輯器採 Draft State／Committed State；Confirm 才更新 workspace，Cancel 不影響已確認構圖。支援新增、替換、刪除、Alpha Bounds、拖曳、等比例縮放、旋轉、重疊、圖層排序、群組移動／縮放、Undo／Redo、快捷鍵與恢復自動排列。
 
 ## 文字、Logo 與顏色
@@ -128,7 +133,7 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 
 `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`。JSON 保存 active／visible layout、文字、顏色、Logo mode、商品原始圖片 Data URL、完整 composition、Mall HBN／SCBN scale、CTA 與匯入來源。JSON 匯入先完整驗證，成功後才提交。
 
-`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 03 Viewer 不提供單張下載；OM 控制台、整批下載與「需人工壓縮」ZIP 分類尚未實作。
+`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 控制台已建立但不提供單張下載；OM 正式整批下載、共用輸出政策與「需人工壓縮」ZIP 分類尚未實作，OM 控制台的 Excel／Workspace／Export 入口保留位置並停用。
 
 ## 全平台禁用詞
 
