@@ -6,7 +6,7 @@ SBS 是本機使用的素材生成平台，沿用成熟的 Canvas Renderer、控
 
 - Apple - 曝光資源（BN）已完成六個正式版位及人工驗收：DD Card BN、Mall HBN、C2C POPUP BN、IG限動、SCBN、AR。
 - 支援共用商品圖片構圖、個別商品變形、圖層排序、Undo／Redo、JSON 還原、ZIP 輸出、Excel 工單匯入與禁用詞檢查。
-- Apple - OM 01–09 Renderer、首頁入口及 01–05 控制台串聯均已完成；控制台使用 BN UI shell 與 OM 專屬 orchestration。OM 06–09 控制台串聯、Excel 工單、Workspace JSON、整批 ZIP 與共用輸出政策仍為 Deferred/Pending。
+- Apple - OM 01–09 Renderer、首頁入口及九個版位控制台串聯均已完成；控制台使用 BN UI shell 與 OM 專屬 orchestration。Excel 工單、Workspace JSON、整批 ZIP 與共用輸出政策仍為 Deferred/Pending。
 - 原始 SPX 專案不屬於 SBS 執行依賴，且不得由 SBS 修改。
 
 ## 本機啟動

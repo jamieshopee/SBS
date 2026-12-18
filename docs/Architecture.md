@@ -39,7 +39,7 @@ SBS/
 
 ## 入口與控制台
 
-根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`，並將 Apple - OM 指向 `Apple/OM/console.html?item=om&style=om-default`。OM 由 `registry.js` 與 `console-om.js` 負責專屬 orchestration，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 與 controls；五個 Renderer 均已接入控制台。
+根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`，並將 Apple - OM 指向 `Apple/OM/console.html?item=om&style=om-default`。OM 由 `registry.js` 與 `console-om.js` 負責專屬 orchestration，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 與 controls；九個 Renderer 均已接入控制台。
 
 `Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
 
@@ -65,7 +65,7 @@ SBS/
 - `Apple/OM/launch/viewer.html` 是 OM 01–09 版位共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04／05／06／07／08／09 不提供單張下載 UI。
 - OM 04 啟動檔新增後必須確認 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`；`zsh -n` 單獨不代表可雙擊執行。
 - OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；01–09 已完成 Renderer 與人工驗收，沒有待製作 Renderer。
-- OM 已接入首頁入口及專屬控制台，但目前控制台僅串聯 01–05；06–09、Excel 工單、完整 Workspace、整批下載及 BN／OM 共用輸出政策仍 Deferred，控制項保留 BN UI 位置並停用。
+- OM 已接入首頁入口及專屬控制台，控制台已串聯 01–09；Excel 工單、完整 Workspace、整批下載及 BN／OM 共用輸出政策仍 Deferred，控制項保留 BN UI 位置並停用。
 
 ### BN 專屬
 
@@ -99,9 +99,9 @@ Preview → renderLayoutToCanvas()
 
 `compositionSize` 同步影響 editor／overlay Canvas、CSS aspect ratio、pointer 座標、移動、縮放、旋轉、邊界限制、自動排列、validation、商品 Renderer 與 layout engine。BN 與 OM 共用同一套商品圖片編輯器，不複製 editor。
 
-OM 控制台以同一份 page-memory `workspace.productComposition` 跨目前五個控制台版位保存商品構圖，明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。OM 06／07 Viewer 也直接使用同一基準；先前 OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，回落至 BN 預設 760×527；修正後 OM Confirm、editor validation 與 Renderer 均使用 657×486，未修改 shared editor 或 BN 預設。
+OM 控制台以同一份 page-memory `workspace.productComposition` 跨目前九個控制台版位保存商品構圖，明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。OM Viewer 也直接使用同一基準；先前 OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，回落至 BN 預設 760×527；修正後 OM Confirm、editor validation 與 Renderer 均使用 657×486，未修改 shared editor 或 BN 預設。
 
-OM 03 與 OM 05 沿用 BN Mall HBN 的商品大小控制：OM 03 最大商品框為 `x=36,y=238,w=600,h=234`，OM 05 最大商品框為 `x=61,y=523,w=945,h=486`；各版位比例獨立保存，切換保留，Reset 恢復 100%，OM 01／02／04 不顯示滑桿。技術測試曾觀察 159% 與 143%，不代表固定正式上限。
+OM 03、05、06、08 沿用 BN Mall HBN 的商品大小控制；OM 03 最大商品框為 `x=36,y=238,w=600,h=234`，OM 05 最大商品框為 `x=61,y=523,w=945,h=486`，OM 06 最大商品框為 `x=55,y=596,w=850,h=548`，OM 08 最大商品框為 `x=62,y=566,w=1075,h=591`。各版位比例獨立保存，切換保留，Reset 恢復 100%；OM 01／02／04／07／09 不顯示滑桿。最大比例依實際商品 Composition 可見範圍及最大商品框動態計算，不使用固定正式上限。
 
 商品編輯器採 Draft State／Committed State；Confirm 才更新 workspace，Cancel 不影響已確認構圖。支援新增、替換、刪除、Alpha Bounds、拖曳、等比例縮放、旋轉、重疊、圖層排序、群組移動／縮放、Undo／Redo、快捷鍵與恢復自動排列。
 

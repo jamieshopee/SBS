@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 九個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口及既有 01–05 控制台串聯已完成；OM 06–09 的控制台串聯、Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口及九個版位控制台串聯已完成；Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
 
 ## 2. 九個版位總表
 
@@ -24,8 +24,8 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 
 - 正式入口：`Apple/OM/console.html?item=om&style=om-default`。
 - OM 使用專屬 orchestration：`Apple/OM/js/registry.js` 與 `Apple/OM/js/console-om.js`，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 及操作方式。
-- 左側主標為「ＯＭ」；目前五個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
-- OM 01–05 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。OM 06–09 尚未串聯控制台。
+- 左側主標為「ＯＭ」；九個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
+- OM 01–09 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05／06／07／08／09 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
 - OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel、Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
 
 OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
@@ -156,7 +156,7 @@ arrowOffsetX: 1
 - 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
 - 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
 - 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
-- OM 01–05 控制台已完成；OM 06–09 控制台串聯、工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
+- OM 01–09 控制台串聯已完成；Excel 工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
 
 ### 3.7 03_pixnet_sidesticker_672x560 已完成規格
 
@@ -326,7 +326,7 @@ arrowOffsetX: 2.5555555555555556
 - OM composition 基準：`657×486`。
 - 商品框：`x=110,y=595,w=741,h=550`。
 - 等比映射比例：`1.1278538812785388`；映射尺寸約 `741×548.1369863013699 px`；水平偏移 `0`；垂直置中偏移約 `0.931506849315042 px`。
-- 不新增商品大小滑桿；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
+- 新增商品大小滑桿；沿用 OM 03／05 已驗證的控制項、動態最大比例、各版位獨立狀態及 Reset 邏輯。最大商品框為 `x=55,y=596,w=850,h=548`；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
 
 #### 3.10.4 共用 Viewer、啟動檔與驗收
 
@@ -400,7 +400,7 @@ arrowOffsetX: 2.5555555555555556
 - OM composition 基準：`657×486`。
 - 商品框：`x=201,y=566,w=798,h=591`。
 - 等比映射比例：`1.2146118721461188`；映射尺寸約 `798×590.3013698630137 px`；水平偏移 `0`；垂直置中偏移約 `0.34931506849312655 px`。
-- 不新增商品大小滑桿；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
+- 新增商品大小滑桿；沿用 OM 03／05 已驗證的控制項、動態最大比例、各版位獨立狀態及 Reset 邏輯。最大商品框為 `x=62,y=566,w=1075,h=591`；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
 
 #### 3.12.4 共用 Viewer、啟動檔與驗收
 
@@ -470,11 +470,11 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 
 ### 4.2 控制台商品構圖與版位大小
 
-- OM 控制台以同一份 page-memory `workspace.productComposition` 跨五個版位保存商品構圖，呼叫端明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。
+- OM 控制台以同一份 page-memory `workspace.productComposition` 跨九個版位保存商品構圖，呼叫端明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。
 - OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，導致回落至 BN 預設 760×527；已在 OM orchestration 修正。shared 商品編輯器、BN 預設及 BN 程式未修改。
 - OM 03 原始商品框為 `x=178,y=238,w=316,h=234`，最大商品框為 `x=36,y=238,w=600,h=234`。
 - OM 05 原始商品框為 `x=205,y=523,w=657,h=486`，最大商品框為 `x=61,y=523,w=945,h=486`。
-- OM 03／05 各自保存商品大小比例，切換版位時保留，Reset 恢復 100%；OM 01／02／04 不顯示商品大小滑桿。159% 與 143% 僅為技術測試觀察值，不是固定正式最大比例。
+- OM 03／05／06／08 各自保存商品大小比例，切換版位時保留，Reset 恢復 100%；OM 01／02／04／07／09 不顯示商品大小滑桿。OM 06 最大商品框為 `x=55,y=596,w=850,h=548`；OM 08 最大商品框為 `x=62,y=566,w=1075,h=591`。所有最大比例依實際商品 Composition 可見範圍與最大商品框動態計算，不使用固定正式最大比例。
 
 ## 5. 驗證狀態
 
@@ -529,4 +529,4 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 09 範圍：新增 OM 08 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
 - Code Commit 10：`4a74ed0467a2be56babe29d9bc593868f0a93a39`；message：`feat(om): implement CPAS 1080x1080 renderer`；parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`。
 - Code Commit 10 範圍：新增 OM 09 descriptor、entry JS、CPAS 橘／白素材、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 7 files，6 A、1 M；啟動檔 Git mode `100755`。
-- OM 01–09 Renderer 均已完成並通過 Jamie 確認；OM 01–05 控制台串聯及 OM 03／05 商品大小調整已完成。OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。
+- OM 01–09 Renderer 均已完成並通過 Jamie 確認；OM 01–09 控制台串聯及 OM 03／05／06／08 商品大小調整已完成。Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。

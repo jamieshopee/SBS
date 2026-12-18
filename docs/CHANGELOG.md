@@ -7,6 +7,16 @@
 - 將 SCBN 廠商名稱的 layout descriptor 上限由 8 統一為 9 字。
 - Excel、JSON、手動控制台及禁用詞替換後驗證均採用 9 字上限。
 
+## Apple - OM 06–09 控制台串聯與商品大小調整
+
+- OM 01–09 九個 Renderer 均已串聯至 Apple - OM 正式控制台，沿用既有 LAYOUTS 陣列、descriptor-driven controls、BN UI shell、版位切換及九版位共用 `workspace.productComposition`。
+- OM 控制台維持 OM `compositionSize` `657×486`、左側主標「ＯＭ」及瀏覽器分頁標題「OM-控制台」；文字、顏色、Logo 連動、商品智慧型置入及 Reset 邏輯維持既有行為。
+- 新增 OM 06／08 商品大小滑桿，沿用 OM 03／05 的動態最大比例、clamp、百分比顯示、各版位獨立狀態及 Reset。OM 06 最大商品框為 `x=55,y=596,w=850,h=548`；OM 08 最大商品框為 `x=62,y=566,w=1075,h=591`。
+- OM 03／05／06／08 各自保存商品大小比例；OM 01／02／04／07／09 不顯示商品大小滑桿。最大比例依實際商品 Composition 可見範圍及最大商品框動態計算，不使用固定上限。
+- Jamie 已確認 OM 01–09 控制台串聯及 OM 06／08 商品大小滑桿 Chrome Manual Validation PASS；Codex 技術驗證包含 `node --check`、HTTP smoke test、Browser Console 檢查及 `git diff --check`。
+- Excel 工單、Workspace JSON、整批 ZIP、BN／OM 共用輸出政策、Encoder、壓縮、容量、metadata、fallback 與「需人工壓縮」分類維持 Deferred/Pending。
+- Code Commit：`1b1e4228f1cb322d24bdf64562ff74e3465f210c`；message：`feat(om): integrate layouts 06-09 and extend per-layout product scaling`；parent：`5b98e9ab5166ddaf1312dbd0e50ae6563c91c977`；3 files，20 insertions、4 deletions。
+
 ## Apple - OM 控制台整合與商品大小調整
 
 - 啟用 Apple - OM 首頁入口及 `Apple/OM/console.html?item=om&style=om-default`；以 OM 專屬 orchestration 沿用 BN 最終 UI shell、`online-bn` variant、shared CSS 與控制項，左側主標為「ＯＭ」，長版位名稱自動換行。

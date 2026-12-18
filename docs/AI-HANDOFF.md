@@ -4,7 +4,7 @@
 
 SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
-Apple - OM 01–09 Renderer、首頁入口及 01–05 控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；OM 06–09 控制台串聯、Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
+Apple - OM 01–09 Renderer、首頁入口及九個版位控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
 
 目前 HEAD：`4a74ed0467a2be56babe29d9bc593868f0a93a39`。最新 Code Commit：`feat(om): implement CPAS 1080x1080 renderer`；Parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`。本次提交完成 OM 09 Renderer、共用 Viewer dispatch、CPAS 素材與 Chrome 啟動檔。
 
@@ -90,7 +90,7 @@ OM 09 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品
 
 ## 後續 Apple - OM 方向
 
-OM 01–09 Renderer 已完成，OM 01–05 控制台串聯及 OM 03／05 商品大小調整均已完成。後續仍應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 orchestration、descriptor、設定、素材與輸出契約；不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
+OM 01–09 Renderer、九個版位控制台串聯及 OM 03／05／06／08 商品大小調整均已完成。後續仍應採 `Apple/shared/` 共用核心加上 `Apple/OM/` 專屬 orchestration、descriptor、設定、素材與輸出契約；不得複製 editor 或假設 BN 的 geometry、Excel 欄位或輸出限制適用 OM。OM 05 沿用共用 `Apple/OM/launch/viewer.html` 與 OM 657×486 `compositionSize`，商品框為 657×486、scale 1。
 
 OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Commit 05 納入；後續不得修改、移動或重新編碼。
 
@@ -98,7 +98,7 @@ OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Co
 
 後續共用輸出政策 Pending：分離容量、metadata、圖片有效性與完整輸出合規狀態；壓縮失敗或容量超限但圖片有效時允許下載並優先保留有效無損 fallback；無有效圖片時阻止下載；整批 ZIP 將有效但超限圖片放入「需人工壓縮」資料夾，全部合規時不建立空資料夾；保留 Workspace JSON 並統一 BN／OM PNG／JPG 輸出政策。以上待 OM 01–09 版位及控制台整合完成後，於整批下載整合階段連同 BN 處理。
 
-OM 01–09 Renderer 已完成，OM 01–05 控制台串聯已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個開發項目為將 OM 06–09 一次串聯至既有 OM 正式控制台；Excel 工單、Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
+OM 01–09 Renderer、控制台串聯及 Jamie Manual Validation 已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個開發項目為 Excel 工單匯入；Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
 
 ## 文件與變更
 
