@@ -129,6 +129,10 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 
 先完整解析、驗證字數、HEX 與布林值，再一次更新 workspace。部分勾選只影響可見版位，不清除商品構圖。
 
+OM 使用 `Apple/OM/js/work-order-import.js`，沿用相同的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證。OM 直接讀取 B13～B22、C21，以及 B28／E28 至 B60／E60 的九組勾選／檔名欄位；單一實際工作表未包含 BN 工作表名稱片段時，OM 採單一工作表 fallback。B17 商品檔名只保存為工單資料，不作為圖片匯入。
+
+OM 匯入結果保存九個正式 Layout ID 的 output metadata：OM 02 為 PNG，其餘版位為 JPG。全部未勾選或全部勾選顯示九個版位；部分勾選依正式順序顯示並重新連續編號，不改變 Layout ID、Renderer、商品縮放狀態或檔名。OM Excel 匯入已啟用；OM Workspace JSON 匯入／下載及 Export ZIP 仍停用。
+
 ## Workspace JSON 與 ZIP
 
 `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`。JSON 保存 active／visible layout、文字、顏色、Logo mode、商品原始圖片 Data URL、完整 composition、Mall HBN／SCBN scale、CTA 與匯入來源。JSON 匯入先完整驗證，成功後才提交。

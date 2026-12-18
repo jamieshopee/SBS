@@ -4,9 +4,9 @@
 
 SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
-Apple - OM 01–09 Renderer、首頁入口及九個版位控制台串聯均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；Excel 工單、完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
+Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯及 Excel 工單匯入均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；完整 Workspace、整批 ZIP 與共用輸出政策仍 Deferred/Pending。
 
-目前 HEAD：`4a74ed0467a2be56babe29d9bc593868f0a93a39`。最新 Code Commit：`feat(om): implement CPAS 1080x1080 renderer`；Parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`。本次提交完成 OM 09 Renderer、共用 Viewer dispatch、CPAS 素材與 Chrome 啟動檔。
+目前 HEAD：`6669d74f7b9c652b228808ff955eb5ad9ded13cd`。最新 Code Commit：`feat(om): implement Excel work order import`；Parent：`97b8da10c32d3ee66a4ad70d8b7215687d696ad8`。本次提交完成 OM Excel 工單匯入模組及控制台串接。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -27,6 +27,7 @@ Apple - OM 01–09 Renderer、首頁入口及九個版位控制台串聯均完�
 - 商品構圖：`Apple/shared/js/product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`
 - 控制項：`Apple/shared/js/controls.js`
 - Excel：`Apple/BN/js/work-order-import.js`
+- OM Excel：`Apple/OM/js/work-order-import.js`
 - JSON：`Apple/BN/js/workspace-json.js`
 - Export：`Apple/shared/js/export.js`、`Apple/BN/js/export-config.js`
 - OM 共用 Viewer：`Apple/OM/launch/viewer.html`
@@ -54,7 +55,7 @@ Apple - OM 01–09 Renderer、首頁入口及九個版位控制台串聯均完�
 
 - 先讀實際程式、descriptor 與相關測試／路徑，再提出影響範圍。
 - 只做需求直接需要的最小修改，沿用既有架構，不重新設計、不過度工程化、不重構無關程式。
-- 八個已驗收版位的 Canvas、字體、座標、CTA、Logo、商品範圍、輸出契約及操作邏輯不可自行改動。
+- 九個已驗收版位的 Canvas、字體、座標、CTA、Logo、商品範圍、輸出契約及操作邏輯不可自行改動。
 - 不把 Manual Verification Viewer 的 overlay 當成正式 Renderer 或 Export 功能。
 - 不修改原始 `/Users/jamie/Documents/SPX`，也不依賴 `SPX/快速取件`。
 - 不自行制定未確認的 OM 規格、Excel 欄位或輸出格式；後續版位須先更新 OM Living Spec。
@@ -76,15 +77,17 @@ OM 03 Jamie Manual Validation：文字、Logo、CTA、單／雙／三商品智�
 
 OM 04 Jamie Manual Validation：視覺、文字、Logo、黑白連動、單／雙／三商品智慧型置入、個別商品移動／縮放／旋轉、Reset、商品編輯器與 Viewer 構圖一致性及 Chrome 雙擊啟動均 PASS。Codex Technical Verification：OM 04 Canvas 1067×600、對位圖、無 CTA、657×486 商品編輯器、Tooltip、OM 01／02／03 dispatch、`node --check`、`zsh -n`、`test -x` 與 `git diff --check` 通過；啟動檔 Git mode `100755`。OM 04 正式 JPG、容量、72 DPI、Encoder、metadata、下載及 ZIP 仍 Deferred，不得宣稱下載驗收完成。
 
-OM 控制台整合：Jamie 已確認 OM 入口、BN UI shell、五個版位切換、商品帶入、文字及換色正常；OM 03／05 商品大小滑桿、最大商品框、比例保存、版位切換與 Reset 正常。OM Confirm 尺寸根因為 OM orchestration 的 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，修正後明確使用 657×486；BN 仍使用 760×527。未宣稱 BN 完整功能重新驗收。
+OM 控制台整合：Jamie 已確認 OM 入口、BN UI shell、九個版位切換、商品帶入、文字及換色正常；OM 03／05／06／08 商品大小滑桿、最大商品框、比例保存、版位切換與 Reset 正常。OM Confirm 尺寸根因為 OM orchestration 的 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，修正後明確使用 657×486；BN 仍使用 760×527。未宣稱 BN 完整功能重新驗收。
 
-OM 06 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：960×1200 Canvas、對位圖、657×486 composition、商品框 `x=110,y=595,w=741,h=550`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 06 尚未串聯正式控制台。
+OM Excel 工單匯入：Jamie 實際 XLSX Chrome Manual Validation 全部 PASS。OM 使用 `Apple/OM/js/work-order-import.js`，讀取 B13～B22、C21 及九組 B／E 勾選與檔名欄位；全部未勾選／全部勾選顯示九個版位，部分勾選依正式順序連續編號。OM 02 格式 metadata 為 PNG，其餘八個版位為 JPG；B17 商品檔名不作為圖片匯入。`node --check`、HTTP smoke test、Browser Console 檢查與 `git diff --check` 通過。Workspace JSON、Export ZIP、Encoder、壓縮與 metadata 輸出仍 Deferred。
 
-OM 07 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×628 Canvas、對位圖、657×486 composition、商品框 `x=609,y=129,w=564,h=418`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 07 尚未串聯正式控制台。
+OM 06 Jamie Manual Validation：Chrome Viewer 與正式控制台的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：960×1200 Canvas、對位圖、657×486 composition、商品框 `x=110,y=595,w=741,h=550`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 
-OM 08 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×1200 Canvas、對位圖、657×486 composition、商品框 `x=201,y=566,w=798,h=591`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 08 尚未串聯正式控制台。
+OM 07 Jamie Manual Validation：Chrome Viewer 與正式控制台的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×628 Canvas、對位圖、657×486 composition、商品框 `x=609,y=129,w=564,h=418`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 
-OM 09 Jamie Manual Validation：Chrome Viewer 的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1080×1080 Canvas、對位圖、657×486 composition、商品框 `x=208,y=540,w=664,h=493`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。OM 09 尚未串聯正式控制台。
+OM 08 Jamie Manual Validation：Chrome Viewer 與正式控制台的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1200×1200 Canvas、對位圖、657×486 composition、商品框 `x=201,y=566,w=798,h=591`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
+
+OM 09 Jamie Manual Validation：Chrome Viewer 與正式控制台的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：1080×1080 Canvas、對位圖、657×486 composition、商品框 `x=208,y=540,w=664,h=493`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 
 已知延期問題：metadata 寫入失敗時的容量合規／完整輸出合規狀態仍未充分分離；UPNG 特殊情境、超限 fallback、壓縮錯誤、metadata 錯誤、無有效 PNG 的故障注入，以及 BN／OM 統一輸出政策尚未完成。
 
@@ -98,7 +101,7 @@ OM 05 對位素材 `Apple/OM/assets/對位/Taboola_1067x1067.png` 已隨 Code Co
 
 後續共用輸出政策 Pending：分離容量、metadata、圖片有效性與完整輸出合規狀態；壓縮失敗或容量超限但圖片有效時允許下載並優先保留有效無損 fallback；無有效圖片時阻止下載；整批 ZIP 將有效但超限圖片放入「需人工壓縮」資料夾，全部合規時不建立空資料夾；保留 Workspace JSON 並統一 BN／OM PNG／JPG 輸出政策。以上待 OM 01–09 版位及控制台整合完成後，於整批下載整合階段連同 BN 處理。
 
-OM 01–09 Renderer、控制台串聯及 Jamie Manual Validation 已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個開發項目為 Excel 工單匯入；Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
+OM 01–09 Renderer、控制台串聯、Excel 工單匯入及 Jamie Manual Validation 已完成，但不等同整套 Apple OM 生成器或正式 Release 已完成。下一個開發項目為 Workspace JSON 暫存與還原；Workspace schema、整批 ZIP 及輸出政策仍須由 Jamie 另行確認後處理。
 
 ## 文件與變更
 

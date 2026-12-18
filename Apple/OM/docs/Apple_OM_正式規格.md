@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 九個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口及九個版位控制台串聯已完成；Excel 工單、完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口、九個版位控制台串聯及 Excel 工單匯入已完成；完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
 
 ## 2. 九個版位總表
 
@@ -26,7 +26,7 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 - OM 使用專屬 orchestration：`Apple/OM/js/registry.js` 與 `Apple/OM/js/console-om.js`，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 及操作方式。
 - 左側主標為「ＯＭ」；九個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
 - OM 01–09 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05／06／07／08／09 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
-- OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel、Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
+- OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel 工單匯入已啟用；Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
 
 OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
 
@@ -156,7 +156,7 @@ arrowOffsetX: 1
 - 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
 - 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
 - 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
-- OM 01–09 控制台串聯已完成；Excel 工單、完整 Workspace、整批下載及跨版位輸出整合仍未完成。
+- OM 01–09 控制台串聯及 Excel 工單匯入已完成；完整 Workspace、整批下載及跨版位輸出整合仍未完成。
 
 ### 3.7 03_pixnet_sidesticker_672x560 已完成規格
 
@@ -476,6 +476,14 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - OM 05 原始商品框為 `x=205,y=523,w=657,h=486`，最大商品框為 `x=61,y=523,w=945,h=486`。
 - OM 03／05／06／08 各自保存商品大小比例，切換版位時保留，Reset 恢復 100%；OM 01／02／04／07／09 不顯示商品大小滑桿。OM 06 最大商品框為 `x=55,y=596,w=850,h=548`；OM 08 最大商品框為 `x=62,y=566,w=1075,h=591`。所有最大比例依實際商品 Composition 可見範圍與最大商品框動態計算，不使用固定正式最大比例。
 
+### 4.3 OM Excel 工單匯入
+
+- OM 使用專屬 `Apple/OM/js/work-order-import.js`，沿用 BN 的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證方式，由 `Apple/OM/js/console-om.js` 串接。
+- 共用欄位：B13 廠商（9 字）、B14 主標（8 字）、B15 副標（7 字）、B16 日期／警語（14 字）、B17 商品檔名（1～3 品）、B18 主標字色、B19 副標字色、B20 日期／警語字色、B21 CTA 字色、C21 CTA 底色、B22 背景底色。B17 僅保存工單資料，不作為實際圖片匯入。
+- OM 01～09 勾選與檔名欄位依序為 B28／E28、B32／E32、B36／E36、B40／E40、B44／E44、B48／E48、B52／E52、B56／E56、B60／E60；OM 02 固定 PNG，其餘八個版位固定 JPG。檔名與正式 Layout ID 綁定，保存於 OM workspace output metadata。
+- 全部未勾選或全部勾選時顯示九個版位；部分勾選時依 OM 01～09 原始順序顯示，左側編號重新從 01 連續排列，不改變正式 Layout ID、Renderer、商品縮放狀態或輸出檔名。
+- Excel 匯入已啟用並通過 Jamie Chrome Manual Validation；Workspace JSON 匯入／下載與 Export ZIP 仍停用。檔名／格式 metadata 不代表圖片輸出、Encoder、壓縮或 ZIP 已完成。
+
 ## 5. 驗證狀態
 
 ### Codex 自動化／技術驗證
@@ -529,4 +537,5 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 09 範圍：新增 OM 08 descriptor、entry JS、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 5 files，4 A、1 M；啟動檔 Git mode `100755`。
 - Code Commit 10：`4a74ed0467a2be56babe29d9bc593868f0a93a39`；message：`feat(om): implement CPAS 1080x1080 renderer`；parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`。
 - Code Commit 10 範圍：新增 OM 09 descriptor、entry JS、CPAS 橘／白素材、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 7 files，6 A、1 M；啟動檔 Git mode `100755`。
-- OM 01–09 Renderer 均已完成並通過 Jamie 確認；OM 01–09 控制台串聯及 OM 03／05／06／08 商品大小調整已完成。Excel 工單、完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。
+- Code Commit 11：`6669d74f7b9c652b228808ff955eb5ad9ded13cd`；message：`feat(om): implement Excel work order import`；parent：`97b8da10c32d3ee66a4ad70d8b7215687d696ad8`；新增 OM work-order-import.js，修改 OM console-om.js，共 2 files，186 insertions、12 deletions。
+- OM 01–09 Renderer 均已完成並通過 Jamie 確認；OM 01–09 控制台串聯、OM 03／05／06／08 商品大小調整及 Excel 工單匯入已完成。完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。下一個開發項目為 Workspace JSON 暫存與還原。

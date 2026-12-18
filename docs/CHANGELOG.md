@@ -7,6 +7,15 @@
 - 將 SCBN 廠商名稱的 layout descriptor 上限由 8 統一為 9 字。
 - Excel、JSON、手動控制台及禁用詞替換後驗證均採用 9 字上限。
 
+## Apple - OM Excel 工單匯入
+
+- 新增 `Apple/OM/js/work-order-import.js`，由 `Apple/OM/js/console-om.js` 串接，沿用 BN 的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證。
+- 讀取 OM 工單 B13～B22、C21；B17 商品檔名僅保存為工單資料，不作為實際商品圖片匯入。九個版位勾選／檔名欄位為 B28／E28、B32／E32、B36／E36、B40／E40、B44／E44、B48／E48、B52／E52、B56／E56、B60／E60。
+- 全部未勾選或全部勾選顯示九個版位；部分勾選依 OM 01～09 正式順序顯示並重新連續編號。顯示編號不影響正式 Layout ID、Renderer、商品縮放狀態或檔名。
+- OM 02 輸出格式 metadata 為 PNG，其餘八個版位為 JPG；檔名與 Layout ID 綁定並保存於 OM workspace output metadata。此資料對應不代表圖片輸出、Encoder、壓縮或 Export ZIP 已完成。
+- Jamie 實際 XLSX Chrome Manual Validation 全部 PASS；`node --check`、HTTP smoke test、Browser Console 檢查及 `git diff --check` 通過。Workspace JSON、整批 ZIP、Encoder、壓縮、容量、metadata、fallback 與 BN／OM 共用輸出政策維持 Deferred/Pending。
+- Code Commit：`6669d74f7b9c652b228808ff955eb5ad9ded13cd`；message：`feat(om): implement Excel work order import`；parent：`97b8da10c32d3ee66a4ad70d8b7215687d696ad8`；2 files，186 insertions、12 deletions。
+
 ## Apple - OM 06–09 控制台串聯與商品大小調整
 
 - OM 01–09 九個 Renderer 均已串聯至 Apple - OM 正式控制台，沿用既有 LAYOUTS 陣列、descriptor-driven controls、BN UI shell、版位切換及九版位共用 `workspace.productComposition`。
