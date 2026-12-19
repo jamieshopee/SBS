@@ -38,6 +38,7 @@ import { exportWorkspace } from "../../shared/js/export.js?version=3";
 import { OUTPUT_BY_LAYOUT_ID } from "./export-config.js";
 import { openProductCompositionEditor } from "../../shared/js/product-composition-editor.js";
 import { applyBanwordsToValues, loadBanwordRules } from "../../../js/banwords.js";
+import { openAddPlacementModal } from "../../shared/js/add-placement-modal.js";
 
 const DISPLAY_LAYOUT_03_POP_UP = Object.freeze({
   ...LAYOUT_04_POP_UP,
@@ -170,7 +171,7 @@ export async function mountOnlineBn({
     throw new Error(`線上／電子BN 不支援的樣式：${styleId}。`);
   }
 
-  const { layoutList, layoutListEmpty, previewBody, controlBody } = mounts;
+  const { layoutList, layoutListEmpty, itemActions, previewBody, controlBody } = mounts;
   if (!layoutList || !previewBody || !controlBody) {
     throw new Error("線上／電子BN 缺少必要的掛載點。");
   }
@@ -190,6 +191,7 @@ export async function mountOnlineBn({
   let preview = null;
   let controls = null;
   let importedWorkOrder = null;
+  let hasImportedFile = false;
   let workspace = null;
   let importSourceName = null;
   let importStatus = banwordLoadError
@@ -231,9 +233,52 @@ export async function mountOnlineBn({
     const selected = new Set(selectedLayoutIds ?? []);
     visibleLayouts = selected.size === 0
       ? [...LAYOUTS]
-      : LAYOUTS.filter((layout) => selected.has(layout.id));
+      : (selectedLayoutIds ?? [])
+        .map((layoutId) => LAYOUTS.find((layout) => layout.id === layoutId))
+        .filter(Boolean);
     renderVisibleLayoutList();
     if (activeLayout) paintLayoutList();
+  }
+
+  function getAvailableLayouts() {
+    const visibleIds = new Set(visibleLayouts.map((layout) => layout.id));
+    return LAYOUTS.filter((layout) => !visibleIds.has(layout.id));
+  }
+
+  function updateAddPlacementAction() {
+    if (!itemActions) return;
+    itemActions.replaceChildren();
+    const availableLayouts = getAvailableLayouts();
+    if (!hasImportedFile || availableLayouts.length === 0) {
+      itemActions.hidden = true;
+      return;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "obn-secondary-button";
+    button.textContent = "＋ 增加版位";
+    button.addEventListener("click", () => {
+      openAddPlacementModal(getAvailableLayouts()).then((selectedLayoutIds) => {
+        if (selectedLayoutIds.length === 0) return;
+        const selectedIds = new Set(selectedLayoutIds);
+        const visibleIds = new Set(visibleLayouts.map((layout) => layout.id));
+        const firstAddedLayout = LAYOUTS.find((layout) => selectedIds.has(layout.id));
+        visibleLayouts = [
+          ...visibleLayouts,
+          ...LAYOUTS.filter((layout) => selectedIds.has(layout.id) && !visibleIds.has(layout.id))
+        ];
+        renderVisibleLayoutList();
+        if (activeLayout) paintLayoutList();
+        updateAddPlacementAction();
+        if (firstAddedLayout) {
+          activate(firstAddedLayout).catch((error) => {
+            console.error("線上／電子BN 增加版位後切換失敗。", error);
+          });
+        }
+      }).catch((error) => console.error("線上／電子BN 增加版位視窗操作失敗。", error));
+    });
+    itemActions.append(button);
+    itemActions.hidden = false;
   }
 
   function createState(layout) {
@@ -326,8 +371,10 @@ export async function mountOnlineBn({
         textColor: checkedCandidate.colors.ctaTextColor
       };
       importedWorkOrder = checkedCandidate;
+      hasImportedFile = true;
       importSourceName = file.name;
       setVisibleLayouts(checkedCandidate.selectedLayoutIds);
+      updateAddPlacementAction();
       if (!visibleLayouts.some((layout) => layout.id === activeLayout.id)) {
         await activate(visibleLayouts[0]);
       } else {
@@ -358,7 +405,9 @@ export async function mountOnlineBn({
       workspace = structuredClone(candidate.workspace);
       importSourceName = candidate.sourceName;
       importedWorkOrder = null;
+      hasImportedFile = true;
       setVisibleLayouts(candidate.visibleLayoutIds);
+      updateAddPlacementAction();
       if (candidate.activeLayoutId !== activeLayout.id) {
         const nextLayout = getLayout(candidate.activeLayoutId);
         await activate(visibleLayouts.some((layout) => layout.id === nextLayout.id)
@@ -416,12 +465,14 @@ export async function mountOnlineBn({
     const warning = "";
     if (!window.confirm(`確定要重設工作區域嗎？已匯入的工單、文字與顏色設定將回到初始狀態。${warning}此操作無法復原。`)) return;
     importedWorkOrder = null;
+    hasImportedFile = false;
     workspace = null;
     importSourceName = null;
     state = createState(activeLayout);
     setImportStatus("尚未匯入檔案");
     exportStatus = "";
     setVisibleLayouts([]);
+    updateAddPlacementAction();
     mountCurrentControls();
     await requestRender();
   }
@@ -546,6 +597,7 @@ export async function mountOnlineBn({
   });
 
   renderVisibleLayoutList();
+  updateAddPlacementAction();
   if (layoutListEmpty) layoutListEmpty.hidden = true;
 
   function handleLayoutKeydown(event) {
@@ -604,6 +656,8 @@ export async function mountOnlineBn({
       previewBody.replaceChildren();
       controlBody.replaceChildren();
       layoutList.replaceChildren();
+      itemActions?.replaceChildren();
+      if (itemActions) itemActions.hidden = true;
       layoutList.removeEventListener("keydown", handleLayoutKeydown);
       previewBody.removeEventListener("wheel", handlePreviewWheel);
       buttons.clear();

@@ -22,6 +22,7 @@ import {
   serializeWorkspace
 } from "./workspace-json.js";
 import { getOutputConfig } from "./export-config.js";
+import { openAddPlacementModal } from "../../shared/js/add-placement-modal.js";
 
 const LAYOUTS = Object.freeze([
   LAYOUT_01_AD2_BOTTOMSTORY,
@@ -114,8 +115,10 @@ export async function mountOm({ styleId, mounts }) {
   let pending = Promise.resolve();
   let visibleLayouts = [...LAYOUTS];
   let importStatus = banwordLoadError ? `禁用詞資料載入失敗：${banwordLoadError}` : "尚未匯入檔案";
+  let hasImportedFile = false;
   let importedSourceName = null;
   const buttons = new Map();
+  const itemActions = mounts.itemActions ?? document.querySelector("#item-actions");
 
   const requestRender = () => {
     pending = pending.then(() => preview.render({ layout: activeLayout, styleId: LAYOUT_STYLE_ID, state }));
@@ -156,8 +159,50 @@ export async function mountOm({ styleId, mounts }) {
     const selected = new Set(selectedLayoutIds ?? []);
     visibleLayouts = selected.size === 0
       ? [...LAYOUTS]
-      : LAYOUTS.filter((layout) => selected.has(layout.id));
+      : (selectedLayoutIds ?? [])
+        .map((layoutId) => LAYOUTS.find((layout) => layout.id === layoutId))
+        .filter(Boolean);
     renderLayoutList();
+  }
+
+  function getAvailableLayouts() {
+    const visibleIds = new Set(visibleLayouts.map((layout) => layout.id));
+    return LAYOUTS.filter((layout) => !visibleIds.has(layout.id));
+  }
+
+  function updateAddPlacementAction() {
+    if (!itemActions) return;
+    itemActions.replaceChildren();
+    const availableLayouts = getAvailableLayouts();
+    if (!hasImportedFile || availableLayouts.length === 0) {
+      mounts.itemActions.hidden = true;
+      return;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "obn-secondary-button";
+    button.textContent = "＋ 增加版位";
+    button.addEventListener("click", () => {
+      openAddPlacementModal(getAvailableLayouts()).then((selectedLayoutIds) => {
+        if (selectedLayoutIds.length === 0) return;
+        const selectedIds = new Set(selectedLayoutIds);
+        const visibleIds = new Set(visibleLayouts.map((layout) => layout.id));
+        const firstAddedLayout = LAYOUTS.find((layout) => selectedIds.has(layout.id));
+        visibleLayouts = [
+          ...visibleLayouts,
+          ...LAYOUTS.filter((layout) => selectedIds.has(layout.id) && !visibleIds.has(layout.id))
+        ];
+        renderLayoutList();
+        updateAddPlacementAction();
+        if (firstAddedLayout) {
+          activate(firstAddedLayout).catch((error) => {
+            console.error("OM 增加版位後切換失敗。", error);
+          });
+        }
+      }).catch((error) => console.error("OM 增加版位視窗操作失敗。", error));
+    });
+    itemActions.append(button);
+    itemActions.hidden = false;
   }
 
   function setImportStatus(value) {
@@ -192,7 +237,9 @@ export async function mountOm({ styleId, mounts }) {
         outputs: structuredClone(candidate.outputs)
       };
       importedSourceName = file.name;
+      hasImportedFile = true;
       setVisibleLayouts(candidate.selectedLayoutIds);
+      updateAddPlacementAction();
       if (visibleLayouts.length === 0) setVisibleLayouts([]);
       if (!visibleLayouts.some((layout) => layout.id === activeLayout.id)) {
         await activate(visibleLayouts[0]);
@@ -227,7 +274,9 @@ export async function mountOm({ styleId, mounts }) {
       });
       workspace = structuredClone(candidate.workspace);
       importedSourceName = candidate.sourceName;
+      hasImportedFile = true;
       setVisibleLayouts(candidate.visibleLayoutIds);
+      updateAddPlacementAction();
       const nextLayout = LAYOUTS.find((layout) => layout.id === candidate.activeLayoutId) ?? LAYOUTS[0];
       if (nextLayout.id !== activeLayout.id) {
         await activate(visibleLayouts.includes(nextLayout) ? nextLayout : visibleLayouts[0] ?? nextLayout);
@@ -396,8 +445,10 @@ export async function mountOm({ styleId, mounts }) {
     if (!window.confirm("確定要重設工作區域嗎？已編輯的文字、顏色與商品構圖將回到初始狀態。此操作無法復原。")) return;
     workspace = createWorkspace();
     importedSourceName = null;
+    hasImportedFile = false;
     setImportStatus("尚未匯入檔案");
     setVisibleLayouts([]);
+    updateAddPlacementAction();
     state = createState(activeLayout);
     mountCurrentControls();
     await requestRender();
@@ -446,6 +497,7 @@ export async function mountOm({ styleId, mounts }) {
   mounts.layoutList.addEventListener("keydown", handleLayoutKeydown);
   mounts.previewBody.addEventListener("wheel", handlePreviewWheel, { passive: false });
   if (mounts.layoutListEmpty) mounts.layoutListEmpty.hidden = true;
+  updateAddPlacementAction();
   await activate(LAYOUTS[0]);
 
   return {
@@ -467,6 +519,8 @@ export async function mountOm({ styleId, mounts }) {
       mounts.previewBody.replaceChildren();
       mounts.controlBody.replaceChildren();
       mounts.layoutList.replaceChildren();
+      itemActions?.replaceChildren();
+      if (itemActions) itemActions.hidden = true;
       mounts.layoutList.removeEventListener("keydown", handleLayoutKeydown);
       mounts.previewBody.removeEventListener("wheel", handlePreviewWheel);
       buttons.clear();

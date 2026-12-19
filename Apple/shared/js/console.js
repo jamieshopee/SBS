@@ -84,6 +84,7 @@ async function mountOnlineBnLayouts(style) {
     mounts: {
       layoutList: document.querySelector("#item-list"),
       layoutListEmpty: document.querySelector("#item-list-empty"),
+      itemActions: document.querySelector("#item-actions"),
       previewBody: document.querySelector("#preview-body"),
       controlBody: document.querySelector("#control-body")
     }
@@ -98,6 +99,7 @@ async function mountOmLayouts(style) {
     mounts: {
       layoutList: document.querySelector("#item-list"),
       layoutListEmpty: document.querySelector("#item-list-empty"),
+      itemActions: document.querySelector("#item-actions"),
       previewBody: document.querySelector("#preview-body"),
       controlBody: document.querySelector("#control-body")
     }
