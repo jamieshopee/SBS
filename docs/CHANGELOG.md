@@ -2,6 +2,15 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple - OM Workspace JSON 與完整專案 ZIP
+
+- 完成 OM Workspace JSON 暫存／還原：format `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`；保存文字、顏色、Logo、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、九個 Layout ID、輸出檔名／格式、商品 Data URL、657×486 composition，以及 OM 03／05／06／08 獨立商品縮放狀態。
+- 完成完整專案 ZIP：OM 使用 `Apple_OM_MMDD.zip`／`Apple_OM_MMDD.json`，BN 維持 `Apple曝光資源_MMDD.zip`／`Apple曝光資源_MMDD.json`；JSON 位於 ZIP 根目錄，BN／OM 均不提供單獨圖片或 JSON 下載。
+- 接入 `Apple/shared/js/export.js` 的 BN／OM 共用有效圖片、容量、metadata 與備援策略：依最終 bytes 判斷容量，超過正式上限的有效圖片放入「需人工壓縮」，無超限時不建立空資料夾，無有效候選時報錯，Workspace JSON 在超限時仍保留。
+- 修正 OM 輸出檔名副檔名正規化、Workspace `styleId` 匯入一致性及 renderer style／workspace style 分離；BN 既有命名與流程維持不變。
+- Jamie Chrome Manual Validation、實際 OM／BN ZIP 驗證、Workspace 還原及 BN regression 均 PASS。部分勾選 ZIP 未取得獨立檔案層驗證；真實瀏覽器故障注入未獨立執行，exact-source 暫時性測試與程式路徑確認不記為完整瀏覽器故障注入 PASS。
+- Code Commit：`459a259d54fa022c96a335ab0f09803dfa749097`；message：`feat(om): implement workspace persistence and project ZIP export`；parent：`84bfc705ca64ca99267f51cb83ab7efb71297d82`；5 files，557 insertions、43 deletions。
+
 ## SCBN vendorName limit alignment
 
 - 將 SCBN 廠商名稱的 layout descriptor 上限由 8 統一為 9 字。

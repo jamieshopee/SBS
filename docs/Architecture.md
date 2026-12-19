@@ -65,7 +65,7 @@ SBS/
 - `Apple/OM/launch/viewer.html` 是 OM 01–09 版位共用 Viewer；各啟動檔透過明確 `layout` query dispatch 對應 entry JS。缺少或未知 layout 時 fail-closed，不 fallback；OM 01／02 既有下載入口維持，OM 03／04／05／06／07／08／09 不提供單張下載 UI。
 - OM 04 啟動檔新增後必須確認 executable permission、`test -x`、`zsh -n` 與 Git mode `100755`；`zsh -n` 單獨不代表可雙擊執行。
 - OM Living Spec 位於 `Apple/OM/docs/Apple_OM_正式規格.md`；01–09 已完成 Renderer 與人工驗收，沒有待製作 Renderer。
-- OM 已接入首頁入口及專屬控制台，控制台已串聯 01–09；Excel 工單、完整 Workspace、整批下載及 BN／OM 共用輸出政策仍 Deferred，控制項保留 BN UI 位置並停用。
+- OM 已接入首頁入口及專屬控制台，控制台已串聯 01–09；Excel 工單、Workspace JSON 暫存／還原及完整專案 ZIP 已完成。BN／OM 共用輸出策略已接入，僅提供完整專案 ZIP，不提供單獨圖片或 JSON 下載。
 
 ### BN 專屬
 
@@ -131,13 +131,15 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 
 OM 使用 `Apple/OM/js/work-order-import.js`，沿用相同的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證。OM 直接讀取 B13～B22、C21，以及 B28／E28 至 B60／E60 的九組勾選／檔名欄位；單一實際工作表未包含 BN 工作表名稱片段時，OM 採單一工作表 fallback。B17 商品檔名只保存為工單資料，不作為圖片匯入。
 
-OM 匯入結果保存九個正式 Layout ID 的 output metadata：OM 02 為 PNG，其餘版位為 JPG。全部未勾選或全部勾選顯示九個版位；部分勾選依正式順序顯示並重新連續編號，不改變 Layout ID、Renderer、商品縮放狀態或檔名。OM Excel 匯入已啟用；OM Workspace JSON 匯入／下載及 Export ZIP 仍停用。
+OM 匯入結果保存九個正式 Layout ID 的 output metadata：OM 02 為 PNG，其餘版位為 JPG。全部未勾選或全部勾選顯示九個版位；部分勾選依正式順序顯示並重新連續編號，不改變 Layout ID、Renderer、商品縮放狀態或檔名。OM Excel 匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已啟用。
 
 ## Workspace JSON 與 ZIP
 
-`workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`。JSON 保存 active／visible layout、文字、顏色、Logo mode、商品原始圖片 Data URL、完整 composition、Mall HBN／SCBN scale、CTA 與匯入來源。JSON 匯入先完整驗證，成功後才提交。
+BN `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`；OM 使用 `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`。OM JSON 保存 active／visible layout、九個正式 Layout ID、文字、顏色、Logo mode、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、輸出檔名／格式、商品原始圖片 Data URL、完整 657×486 composition，以及 OM 03／05／06／08 的獨立商品縮放狀態。JSON 匯入先完整驗證，成功後才提交；不支援格式、錯誤 JSON 或缺少必要資料會拒絕匯入。
 
-`export.js` 既有 BN 流程以 immutable workspace snapshot 逐一呼叫正式 Renderer，依 `export-config.js` 產生六個正式圖片與 JSON，再打包 ZIP。OM 02 standalone Viewer 以 `encodeStandalonePng()` 產生單張 PNG；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。OM 控制台已建立但不提供單張下載；OM 正式整批下載、共用輸出政策與「需人工壓縮」ZIP 分類尚未實作，OM 06／07／08／09 Viewer 也不新增單張下載。
+`export.js` 以 immutable workspace snapshot 逐一呼叫正式 Renderer，依各自 `export-config.js` 產生正式圖片與 Workspace JSON，再打包完整專案 ZIP。OM 使用 `Apple_OM_MMDD.zip` 與根目錄 `Apple_OM_MMDD.json`；BN 維持 `Apple曝光資源_MMDD.zip` 與 `Apple曝光資源_MMDD.json`。同一次下載共用日期，部分勾選依正式順序輸出，對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。BN／OM 均不提供單獨圖片或 JSON 下載。
+
+容量依最終有效輸出檔案的實際 bytes 判斷。符合容量限制的圖片放在 ZIP 根目錄；有效但超過正式上限的圖片放入 `需人工壓縮`，不建立空資料夾且不重複放在根目錄。Encoder／壓縮失敗時保留符合格式與尺寸的有效備援；沒有有效候選時報錯。圖片有效性、容量狀態及 72 DPI metadata 寫入結果分開判斷；OM 04／05 超過建議 1MB 但未超過正式 5MB 上限時不分類為需人工壓縮。有效圖片超限時仍保留 Workspace JSON。
 
 ## 全平台禁用詞
 

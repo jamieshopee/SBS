@@ -4,7 +4,7 @@
 
 本文件是 SBS `Apple/OM/` 的 Living Spec，記錄 OM 九個正式版位的已確認規格與實作狀態。已完成數值以實際 descriptor、shared Renderer、Viewer 與 Jamie 人工驗收為準；尚未製作的版位只記錄已核准的目標規格，不代表功能已完成。
 
-Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口、九個版位控制台串聯及 Excel 工單匯入已完成；完整 OM Workspace、整批輸出及共用輸出政策仍屬 Deferred/Pending。
+Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判斷、商品圖片編輯器、商品構圖 Renderer 與 Preview。OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已完成；正式下載入口仍僅為完整專案 ZIP。
 
 ## 2. 九個版位總表
 
@@ -26,7 +26,7 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 - OM 使用專屬 orchestration：`Apple/OM/js/registry.js` 與 `Apple/OM/js/console-om.js`，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 及操作方式。
 - 左側主標為「ＯＭ」；九個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
 - OM 01–09 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05／06／07／08／09 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
-- OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel 工單匯入已啟用；Workspace JSON、整批 ZIP 與共用輸出政策仍未接入，相關控制項保留 UI 位置並停用。
+- OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已啟用。BN／OM 均不提供單獨圖片或 JSON 下載。
 
 OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
 
@@ -145,18 +145,18 @@ arrowOffsetX: 1
 
 已驗證正常 Chrome 輸出：18,318 bytes、260×480、有效 RGBA PNG、`pHYs=2835×2835 pixels/meter`（約 72 DPI），小於 `153600` bytes。
 
-特殊壓縮、metadata 寫入失敗、壓縮錯誤、超限 fallback、無有效 PNG 的完整故障注入驗證，以及 BN／OM 共用輸出政策，均為 Deferred/Pending，不得視為已完成驗收。
+上述為 OM 02 standalone PNG 階段的歷史限制；目前完整專案 ZIP 已接入 BN／OM 共用輸出策略。真實瀏覽器 encoder／metadata／超限 ZIP 故障注入未獨立執行，僅以 exact-source 暫時性測試及程式路徑確認，不記為完整故障注入 PASS。
 
-### 3.6.7 共用輸出政策 Pending
+### 3.6.7 共用輸出政策
 
-以下需求待五個 OM 獨立版位完成後，於 OM 控制台及整批下載整合階段，連同 BN 統一處理，尚未實作：
+以下策略已由 `Apple/shared/js/export.js` 接入 BN／OM：
 
 - 分離容量、metadata、圖片有效性與完整輸出合規狀態。
 - 壓縮失敗或容量超限時，只要仍有有效圖片即允許下載，優先保留有效無損 fallback；不得將超限圖片宣稱為合規。
 - 無有效圖片時阻止下載；其他非容量錯誤須提供正確警示。
 - 整批 ZIP 將有效但容量超限圖片放入「需人工壓縮」資料夾；全部合規時不建立空資料夾。
 - 保留既有 Workspace JSON，並統一 BN／OM PNG、JPG 輸出與壓縮政策。
-- OM 01–09 控制台串聯及 Excel 工單匯入已完成；完整 Workspace、整批下載及跨版位輸出整合仍未完成。
+- OM 01–09 控制台串聯、Excel 工單匯入、完整 Workspace JSON 及完整專案 ZIP 已完成；不提供單獨圖片或 JSON 下載。
 
 ### 3.7 03_pixnet_sidesticker_672x560 已完成規格
 
@@ -482,7 +482,14 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - 共用欄位：B13 廠商（9 字）、B14 主標（8 字）、B15 副標（7 字）、B16 日期／警語（14 字）、B17 商品檔名（1～3 品）、B18 主標字色、B19 副標字色、B20 日期／警語字色、B21 CTA 字色、C21 CTA 底色、B22 背景底色。B17 僅保存工單資料，不作為實際圖片匯入。
 - OM 01～09 勾選與檔名欄位依序為 B28／E28、B32／E32、B36／E36、B40／E40、B44／E44、B48／E48、B52／E52、B56／E56、B60／E60；OM 02 固定 PNG，其餘八個版位固定 JPG。檔名與正式 Layout ID 綁定，保存於 OM workspace output metadata。
 - 全部未勾選或全部勾選時顯示九個版位；部分勾選時依 OM 01～09 原始順序顯示，左側編號重新從 01 連續排列，不改變正式 Layout ID、Renderer、商品縮放狀態或輸出檔名。
-- Excel 匯入已啟用並通過 Jamie Chrome Manual Validation；Workspace JSON 匯入／下載與 Export ZIP 仍停用。檔名／格式 metadata 不代表圖片輸出、Encoder、壓縮或 ZIP 已完成。
+- Excel 匯入已啟用並通過 Jamie Chrome Manual Validation；輸出檔名／格式 metadata 已接入 Workspace JSON 與完整專案 ZIP，B17 商品檔名仍僅為 metadata，不代表商品圖片匯入。
+
+### 4.4 OM Workspace JSON 與完整專案 ZIP
+
+- OM Workspace JSON format 為 `SPX Lottery Show Online OM Workspace`，version `1`，`styleId=om-default`。完整保存文字、色彩、Logo、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、九個版位的選擇／Layout ID、輸出檔名／格式、商品 Data URL、657×486 composition、商品位置／大小／旋轉／排列／間距及 OM 03／05／06／08 獨立商品縮放狀態。
+- JSON 匯入先驗證 format、version、style、必要資料及商品圖片資料，錯誤或非 OM Workspace 拒絕匯入；新命名 `Apple_OM_MMDD.json` 與舊命名 `OM_MMDD.json` 均維持匯入相容。
+- OM 完整專案 ZIP 使用 `Apple_OM_MMDD.zip`，JSON 位於根目錄且使用相同日期；全部未勾選或全部勾選輸出九個版位，部分勾選僅輸出選定版位並依正式 OM 01～09 順序。OM 02 為 PNG，其餘八個版位為 JPG，均依正式尺寸、容量及 72 DPI 規格輸出，不包含對位圖或 UI。
+- BN／OM 均僅提供完整專案 ZIP。有效圖片依最終 bytes 判斷容量；超過正式上限的有效圖片放入「需人工壓縮」資料夾，無超限圖片不建立空資料夾；壓縮失敗時保留有效格式／尺寸備援，無有效候選時報錯；metadata failure、圖片有效性與容量狀態分開判斷，超限時仍保留 Workspace JSON。
 
 ## 5. 驗證狀態
 
@@ -538,4 +545,6 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - Code Commit 10：`4a74ed0467a2be56babe29d9bc593868f0a93a39`；message：`feat(om): implement CPAS 1080x1080 renderer`；parent：`826ca1405dcab8513b3b72f89ea17d2753b71d07`。
 - Code Commit 10 範圍：新增 OM 09 descriptor、entry JS、CPAS 橘／白素材、對位 PNG 與 Chrome 啟動檔；修改共用 Viewer dispatch，共 7 files，6 A、1 M；啟動檔 Git mode `100755`。
 - Code Commit 11：`6669d74f7b9c652b228808ff955eb5ad9ded13cd`；message：`feat(om): implement Excel work order import`；parent：`97b8da10c32d3ee66a4ad70d8b7215687d696ad8`；新增 OM work-order-import.js，修改 OM console-om.js，共 2 files，186 insertions、12 deletions。
-- OM 01–09 Renderer 均已完成並通過 Jamie 確認；OM 01–09 控制台串聯、OM 03／05／06／08 商品大小調整及 Excel 工單匯入已完成。完整 Workspace、整批輸出及 Production Release 仍 Deferred/Pending。下一個開發項目為 Workspace JSON 暫存與還原。
+- OM 01–09 Renderer、控制台串聯、OM 03／05／06／08 商品大小調整、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均已完成並通過 Jamie 確認。完整 Apple OM 生成器及 Production Release 仍不宣稱完成。
+- Code Commit 12：`459a259d54fa022c96a335ab0f09803dfa749097`；message：`feat(om): implement workspace persistence and project ZIP export`；parent：`84bfc705ca64ca99267f51cb83ab7efb71297d82`；5 files，557 insertions、43 deletions。
+- Code Commit 12 範圍：OM Workspace JSON、OM export config、OM console／工單接線，以及 shared export 的 BN／OM 共用 ZIP、容量、metadata 與有效圖片備援策略。

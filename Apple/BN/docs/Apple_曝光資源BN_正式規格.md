@@ -105,5 +105,7 @@ Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕�
 - 六個版位已通過 Jamie 視覺及功能人工驗收。
 - 正式控制台 Port 4179；獨立 Viewer Port 4178。
 - 對位 overlay 僅供人工校稿，不參與正式輸出。
-- Apple - OM 五個 Renderer、控制台串聯及 Jamie 人工驗收已完成；OM Excel、Workspace、整批 ZIP 與共用輸出政策仍屬獨立 Deferred/Pending 範圍，不影響本 BN 規格。
+- Apple - OM 九個 Renderer、控制台串聯、Excel、Workspace JSON 及完整專案 ZIP 已完成；OM 使用專屬 schema、輸出契約及 `Apple_OM_` 命名，不影響本 BN 規格。
 - Excel／JSON／ZIP 的實際使用仍須維持既有 JSON version 2、輸出命名與容量契約。
+
+BN／OM 共用 Export 策略由 `Apple/shared/js/export.js` 執行：容量依最終有效輸出檔案實際 bytes 判斷；正常圖片放在 ZIP 根目錄，有效但超過正式上限的圖片放入「需人工壓縮」資料夾，無超限圖片不建立空資料夾。Encoder／壓縮失敗時保留符合 BN 指定格式與尺寸的有效備援；無有效圖片時報錯。圖片有效性、容量狀態及 72 DPI metadata 寫入結果分開判斷，metadata failure 不等同容量超限；Workspace JSON 在有效圖片超限時仍保留。BN 正式版位、`Apple曝光資源_MMDD.zip`／`Apple曝光資源_MMDD.json` 命名、JSON version 2、尺寸、格式、容量限制及 UI／UX 維持不變。
