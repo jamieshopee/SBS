@@ -2,11 +2,11 @@
 
 ## 目前狀態
 
-SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
+SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Viewer、商品構圖編輯器、Excel 匯入、JSON 暫存／還原、ZIP 輸出、Mall HBN／SCBN 獨立商品縮放、Add Placement 及全平台禁用詞檢查。上述功能已經 Jamie 人工驗收。
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`459a259d54fa022c96a335ab0f09803dfa749097`。最新 Code Commit：`feat(om): implement workspace persistence and project ZIP export`；Parent：`84bfc705ca64ca99267f51cb83ab7efb71297d82`。本次提交完成 OM Workspace JSON、完整專案 ZIP、輸出命名及 BN／OM 共用壓縮與備援策略。
+目前 HEAD：`30ccd9fb2fcab43fd52be5d912fb75349f7da898`。最新 Code Commit：`feat(apple): add placement selection after workspace import`；Parent：`c645d6a33c6b1357c86d66c83afcd9be42bd295f`。本次提交完成 BN／OM Add Placement：共用 Modal、左側固定底部操作區、runtime import state、`visibleLayouts` 追加順序與既有 Workspace／Export 機制整合。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -79,9 +79,13 @@ OM 04 Jamie Manual Validation：視覺、文字、Logo、黑白連動、單／�
 
 OM 控制台整合：Jamie 已確認 OM 入口、BN UI shell、九個版位切換、商品帶入、文字及換色正常；OM 03／05／06／08 商品大小滑桿、最大商品框、比例保存、版位切換與 Reset 正常。OM Confirm 尺寸根因為 OM orchestration 的 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，修正後明確使用 657×486；BN 仍使用 760×527。未宣稱 BN 完整功能重新驗收。
 
-OM Excel 工單匯入：Jamie 實際 XLSX Chrome Manual Validation 全部 PASS。OM 使用 `Apple/OM/js/work-order-import.js`，讀取 B13～B22、C21 及九組 B／E 勾選與檔名欄位；全部未勾選／全部勾選顯示九個版位，部分勾選依正式順序連續編號。OM 02 格式 metadata 為 PNG，其餘八個版位為 JPG；B17 商品檔名不作為圖片匯入。`node --check`、HTTP smoke test、Browser Console 檢查與 `git diff --check` 通過。
+OM Excel 工單匯入：Jamie 實際 XLSX Chrome Manual Validation 全部 PASS。OM 使用 `Apple/OM/js/work-order-import.js`，讀取 B13～B22、C21 及九組 B／E 勾選與檔名欄位；全部未勾選／全部勾選顯示九個版位，部分勾選建立目前 `visibleLayouts`。OM 02 格式 metadata 為 PNG，其餘八個版位為 JPG；B17 商品檔名不作為圖片匯入。`node --check`、HTTP smoke test、Browser Console 檢查與 `git diff --check` 通過。
 
 OM Workspace／完整專案輸出：Workspace format 為 `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`；保存商品 Data URL、657×486 composition、工單狀態、九個 Layout ID、輸出檔名／格式及 OM 03／05／06／08 獨立縮放狀態。OM 使用 `Apple_OM_MMDD.zip`／`Apple_OM_MMDD.json`，BN 使用 `Apple曝光資源_MMDD.zip`／`Apple曝光資源_MMDD.json`；兩者均不提供單獨圖片或 JSON 下載。Jamie Chrome Manual Validation、實際 ZIP 檔案層驗證及 BN regression 均 PASS。
+
+Add Placement：Excel 工單或 JSON 暫存檔成功匯入後，若尚有未加入正式版位，顯示左側固定底部「＋ 增加版位」。共用 `Apple/shared/js/add-placement-modal.js` 僅列出未加入版位，支援多選、取消、ESC、backdrop 與 disabled 確認；Modal 顯示名稱不含前置編號。原有版位順序與編號保留，新增版位接續底部，同批依正式 `LAYOUTS` 順序排列，確認後切換至該批第一個新增版位；Workspace、JSON 與 Export 皆沿用既有機制，不修改 schema、Excel parser、Renderer、商品智慧置入或 Export core。
+
+Add Placement 驗證：第一輪 Jamie Manual Verification 發現 OM 匯入後按鈕未顯示，以及 Modal 名稱／追加編號 UX 問題；已加入 OM `itemActions` mount fallback 並修正 Modal 顯示名稱與追加順序。第二輪 Jamie Manual Verification：Apple - BN 與 Apple - OM 所有驗收項目 PASS。Codex 實際完成 `node --check`、追加順序 assertion、BN／OM 初始瀏覽器 smoke check、Browser Console error/warn 檢查及 `git diff --check`；Codex 未自行執行正式 Excel／JSON／Export 操作，不將其宣稱為 Codex 自動化 PASS。
 
 OM 06 Jamie Manual Validation：Chrome Viewer 與正式控制台的文字、Logo、定位、商品構圖及操作均 PASS。Codex Technical Verification：960×1200 Canvas、對位圖、657×486 composition、商品框 `x=110,y=595,w=741,h=550`、`node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 

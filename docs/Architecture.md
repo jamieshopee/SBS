@@ -41,7 +41,7 @@ SBS/
 
 根層 `tools.json` 將 Apple - 曝光資源指向 `Apple/BN/console.html?item=online-bn&style=smart-locker`，並將 Apple - OM 指向 `Apple/OM/console.html?item=om&style=om-default`。OM 由 `registry.js` 與 `console-om.js` 負責專屬 orchestration，沿用 BN 最終控制台 UI shell、`online-bn` variant、shared CSS 與 controls；九個 Renderer 均已接入控制台。
 
-`Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID。
+`Apple/BN/console.html` 載入 `Apple/shared/js/console.js`，再依 URL context 動態載入 `Apple/BN/js/online-bn.js`。BN 目前使用 `style=smart-locker`；正式控制台內有六個版位。左側編號依目前可見版位重新連續顯示，不改變內部 layout ID；追加版位接續目前清單底部，原有位置與編號不重排。
 
 ## 共用與 BN 專屬邊界
 
@@ -53,7 +53,7 @@ SBS/
 
 ### Apple 共用
 
-`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js` 與 `export.js` 可供 BN 與 OM 控制台／獨立 Viewer 使用，不應複製第二套核心。`controls.js` 支援向下相容的 optional disabled 設定；BN 未指定時維持原有行為。
+`Apple/shared/js/` 內的 `controls.js`、`layout-engine.js`、`product-composition.js`、`product-composition-renderer.js`、`product-composition-editor.js`、`preview.js`、`text-validation.js`、`logo-auto.js`、`export.js` 與 `add-placement-modal.js` 可供 BN 與 OM 控制台／獨立 Viewer 使用，不應複製第二套核心。`controls.js` 支援向下相容的 optional disabled 設定；BN 未指定時維持原有行為。Add Placement UI 由共用 Modal 提供，BN／OM orchestration 各自管理 runtime import state 與 `visibleLayouts`。
 
 `layout-engine.js` 的 CTA Renderer 支援可選 `textOffsetY`，未指定時為 `0`，因此 BN 既有 descriptor 與輸出維持向下相容。`export.js` 另提供 OM standalone Viewer 使用的 `encodeStandalonePng()`；BN 原有 `exportWorkspace()` 呼叫方式與下載政策不變。
 
@@ -127,17 +127,17 @@ Logo 使用 `logo-auto.js` 的 sRGB relative luminance 判斷；Auto threshold �
 | B20～B24、C23 | 文字／背景／CTA 顏色 |
 | B30、B34、B38、B46、B42、B44 | 六個版位勾選 |
 
-先完整解析、驗證字數、HEX 與布林值，再一次更新 workspace。部分勾選只影響可見版位，不清除商品構圖。
+先完整解析、驗證字數、HEX 與布林值，再一次更新 workspace。部分勾選只影響初始可見版位，不清除商品構圖；成功匯入後，若 `visibleLayouts` 尚有正式版位未加入，左側固定底部操作區提供共用 Add Placement Modal。未匯入、Reset 後或全部版位已加入時，操作區隱藏且不保留空白。
 
 OM 使用 `Apple/OM/js/work-order-import.js`，沿用相同的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證。OM 直接讀取 B13～B22、C21，以及 B28／E28 至 B60／E60 的九組勾選／檔名欄位；單一實際工作表未包含 BN 工作表名稱片段時，OM 採單一工作表 fallback。B17 商品檔名只保存為工單資料，不作為圖片匯入。
 
-OM 匯入結果保存九個正式 Layout ID 的 output metadata：OM 02 為 PNG，其餘版位為 JPG。全部未勾選或全部勾選顯示九個版位；部分勾選依正式順序顯示並重新連續編號，不改變 Layout ID、Renderer、商品縮放狀態或檔名。OM Excel 匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已啟用。
+OM 匯入結果保存九個正式 Layout ID 的 output metadata：OM 02 為 PNG，其餘版位為 JPG。全部未勾選或全部勾選顯示九個版位；部分勾選建立目前 `visibleLayouts`。追加版位接續現有清單底部，同批新增版位依正式 `LAYOUTS` 順序排列，保留原有位置與編號，不改變 Layout ID、Renderer、商品縮放狀態或檔名。OM Excel 匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已啟用。
 
 ## Workspace JSON 與 ZIP
 
-BN `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`；OM 使用 `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`。OM JSON 保存 active／visible layout、九個正式 Layout ID、文字、顏色、Logo mode、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、輸出檔名／格式、商品原始圖片 Data URL、完整 657×486 composition，以及 OM 03／05／06／08 的獨立商品縮放狀態。JSON 匯入先完整驗證，成功後才提交；不支援格式、錯誤 JSON 或缺少必要資料會拒絕匯入。
+BN `workspace-json.js` 維持 `SPX Lottery Show Online BN Workspace`、version `2`；OM 使用 `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`。OM JSON 保存 active／visible layout、九個正式 Layout ID、文字、顏色、Logo mode、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、輸出檔名／格式、商品原始圖片 Data URL、完整 657×486 composition，以及 OM 03／05／06／08 的獨立商品縮放狀態。`visibleLayouts` 以目前清單順序保存，因此追加版位重新匯入後不恢復全域正式排序。JSON schema 未因 Add Placement 修改；JSON 匯入先完整驗證，成功後才提交。
 
-`export.js` 以 immutable workspace snapshot 逐一呼叫正式 Renderer，依各自 `export-config.js` 產生正式圖片與 Workspace JSON，再打包完整專案 ZIP。OM 使用 `Apple_OM_MMDD.zip` 與根目錄 `Apple_OM_MMDD.json`；BN 維持 `Apple曝光資源_MMDD.zip` 與 `Apple曝光資源_MMDD.json`。同一次下載共用日期，部分勾選依正式順序輸出，對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。BN／OM 均不提供單獨圖片或 JSON 下載。
+`export.js` 以 immutable workspace snapshot 逐一呼叫正式 Renderer，依各自 `export-config.js` 產生正式圖片與 Workspace JSON，再打包完整專案 ZIP。OM 使用 `Apple_OM_MMDD.zip` 與根目錄 `Apple_OM_MMDD.json`；BN 維持 `Apple曝光資源_MMDD.zip` 與 `Apple曝光資源_MMDD.json`。同一次下載共用日期，依目前 `visibleLayouts` 順序輸出，追加版位沿用既有正式 layout ID、輸出檔名、metadata、格式及壓縮規則；對位圖、Viewer overlay 與編輯器 UI 不會進入輸出。BN／OM 均不提供單獨圖片或 JSON 下載。
 
 容量依最終有效輸出檔案的實際 bytes 判斷。符合容量限制的圖片放在 ZIP 根目錄；有效但超過正式上限的圖片放入 `需人工壓縮`，不建立空資料夾且不重複放在根目錄。Encoder／壓縮失敗時保留符合格式與尺寸的有效備援；沒有有效候選時報錯。圖片有效性、容量狀態及 72 DPI metadata 寫入結果分開判斷；OM 04／05 超過建議 1MB 但未超過正式 5MB 上限時不分類為需人工壓縮。有效圖片超限時仍保留 Workspace JSON。
 

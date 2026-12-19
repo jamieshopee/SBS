@@ -2,6 +2,17 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple BN／OM Add Placement
+
+- 完成 Apple - BN 六個正式版位與 Apple - OM 九個正式版位的 Add Placement。正式版位總數與未加入清單均由既有 `LAYOUTS` 取得，不寫死數量。
+- 新增共用 `Apple/shared/js/add-placement-modal.js`、Checkbox 多選、取消／ESC／backdrop 關閉、未選擇時 disabled 確認，以及不含前置編號的 Modal 顯示名稱。
+- 左側欄新增固定底部 `item-actions` 與獨立清單捲動；Excel 工單或 JSON 暫存檔成功匯入後才顯示，未匯入、Reset 後或全部版位加入時隱藏整個操作區。
+- 原有版位順序、位置與編號保留；新增版位接續清單底部，同批新增版位依正式 `LAYOUTS` 順序排列，確認後切換至該批第一個新增版位。`setVisibleLayouts()` 保留傳入順序，暫存檔重新匯入後保留追加順序。
+- 新增版位承接目前 Workspace 共用設定並保留既有版位編輯狀態；不重新匯入 Excel、不修改原始工單、不重新初始化 Workspace。JSON schema、Excel parser、Renderer、商品圖片智慧置入及 Export core 未修改；Export ZIP 沿用既有 layout ID、檔名、metadata、格式與壓縮規則。
+- 第一輪 Jamie Manual Verification 發現 OM Add Placement 按鈕未顯示，以及 Modal 名稱與追加編號 UX 問題；已加入 OM `itemActions` mount fallback 並完成同步 UX 修正。第二輪 Jamie Manual Verification：BN／OM 全部驗收項目 PASS。
+- Codex 技術檢查：`node --check`、追加順序 assertion、BN／OM 初始 console smoke check、Browser Console error/warn 檢查與 `git diff --check` 均通過。正式 Excel／JSON／Export 操作由 Jamie Manual Verification 驗收，未記為 Codex 自動化 PASS。
+- Code Commit：`30ccd9fb2fcab43fd52be5d912fb75349f7da898`；message：`feat(apple): add placement selection after workspace import`；parent：`c645d6a33c6b1357c86d66c83afcd9be42bd295f`；7 files，377 insertions、11 deletions。
+
 ## Apple - OM Workspace JSON 與完整專案 ZIP
 
 - 完成 OM Workspace JSON 暫存／還原：format `SPX Lottery Show Online OM Workspace`、version `1`、`styleId=om-default`；保存文字、顏色、Logo、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、九個 Layout ID、輸出檔名／格式、商品 Data URL、657×486 composition，以及 OM 03／05／06／08 獨立商品縮放狀態。

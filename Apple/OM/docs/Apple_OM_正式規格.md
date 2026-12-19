@@ -27,6 +27,8 @@ Apple - OM 沿用 `Apple/shared/` 的 Canvas Renderer、文字測量、Logo 判�
 - 左側主標為「ＯＭ」；九個控制台版位依正式順序顯示，長版位名稱可自動換行並使按鈕增高。
 - OM 01–09 Renderer 已接入中央 Preview、版位切換及右側 descriptor-driven 控制項；OM 01／04／05／06／07／08／09 無 CTA，OM 02／03 保留固定「立即逛」CTA 的顏色控制。
 - OM 01／02 的獨立 Viewer 下載入口暫時保留；OM 控制台不新增單張下載，Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 已啟用。BN／OM 均不提供單獨圖片或 JSON 下載。
+- Excel 工單或 JSON 暫存檔成功匯入後，若目前 `visibleLayouts` 尚有未加入的正式版位，左側欄底部顯示「＋ 增加版位」。操作區固定於底部，版位清單獨立捲動；未匯入、Reset 後或全部九個正式版位已加入時，整個操作區隱藏且不保留空白。
+- 「增加版位」使用共用 Add Placement Modal，僅列出尚未加入的版位，顯示名稱不含前置編號，支援 Checkbox 多選。未選擇時「確認新增」disabled；取消、ESC 或 backdrop 關閉不修改工作區。新增版位承接目前 Workspace 的共用設定，原有版位順序、位置、顯示編號及編輯狀態均保留；新增版位接續於清單底部，同批新增版位依正式 `LAYOUTS` 順序排列，確認後切換至該批第一個新增版位。
 
 OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
 
@@ -481,14 +483,14 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - OM 使用專屬 `Apple/OM/js/work-order-import.js`，沿用 BN 的 SheetJS、Boolean、文字加權字數、HEX 色碼及禁用詞驗證方式，由 `Apple/OM/js/console-om.js` 串接。
 - 共用欄位：B13 廠商（9 字）、B14 主標（8 字）、B15 副標（7 字）、B16 日期／警語（14 字）、B17 商品檔名（1～3 品）、B18 主標字色、B19 副標字色、B20 日期／警語字色、B21 CTA 字色、C21 CTA 底色、B22 背景底色。B17 僅保存工單資料，不作為實際圖片匯入。
 - OM 01～09 勾選與檔名欄位依序為 B28／E28、B32／E32、B36／E36、B40／E40、B44／E44、B48／E48、B52／E52、B56／E56、B60／E60；OM 02 固定 PNG，其餘八個版位固定 JPG。檔名與正式 Layout ID 綁定，保存於 OM workspace output metadata。
-- 全部未勾選或全部勾選時顯示九個版位；部分勾選時依 OM 01～09 原始順序顯示，左側編號重新從 01 連續排列，不改變正式 Layout ID、Renderer、商品縮放狀態或輸出檔名。
+- 全部未勾選或全部勾選時顯示九個版位；部分勾選時依工單選擇結果建立目前 `visibleLayouts`。之後追加版位會接續於現有清單底部，同批新增版位依正式 `LAYOUTS` 順序排列；原有左側編號與位置不變，不改變正式 Layout ID、Renderer、商品縮放狀態或輸出檔名。
 - Excel 匯入已啟用並通過 Jamie Chrome Manual Validation；輸出檔名／格式 metadata 已接入 Workspace JSON 與完整專案 ZIP，B17 商品檔名仍僅為 metadata，不代表商品圖片匯入。
 
 ### 4.4 OM Workspace JSON 與完整專案 ZIP
 
 - OM Workspace JSON format 為 `SPX Lottery Show Online OM Workspace`，version `1`，`styleId=om-default`。完整保存文字、色彩、Logo、CTA、Excel 工單資料與狀態、B17 商品檔名 metadata、九個版位的選擇／Layout ID、輸出檔名／格式、商品 Data URL、657×486 composition、商品位置／大小／旋轉／排列／間距及 OM 03／05／06／08 獨立商品縮放狀態。
 - JSON 匯入先驗證 format、version、style、必要資料及商品圖片資料，錯誤或非 OM Workspace 拒絕匯入；新命名 `Apple_OM_MMDD.json` 與舊命名 `OM_MMDD.json` 均維持匯入相容。
-- OM 完整專案 ZIP 使用 `Apple_OM_MMDD.zip`，JSON 位於根目錄且使用相同日期；全部未勾選或全部勾選輸出九個版位，部分勾選僅輸出選定版位並依正式 OM 01～09 順序。OM 02 為 PNG，其餘八個版位為 JPG，均依正式尺寸、容量及 72 DPI 規格輸出，不包含對位圖或 UI。
+- OM 完整專案 ZIP 使用 `Apple_OM_MMDD.zip`，JSON 位於根目錄且使用相同日期；輸出目前 `visibleLayouts`，因此追加版位及其順序均保留。OM 02 為 PNG，其餘八個版位為 JPG，均依正式尺寸、容量及 72 DPI 規格輸出，不包含對位圖或 UI。
 - BN／OM 均僅提供完整專案 ZIP。有效圖片依最終 bytes 判斷容量；超過正式上限的有效圖片放入「需人工壓縮」資料夾，無超限圖片不建立空資料夾；壓縮失敗時保留有效格式／尺寸備援，無有效候選時報錯；metadata failure、圖片有效性與容量狀態分開判斷，超限時仍保留 Workspace JSON。
 
 ## 5. 驗證狀態
@@ -517,6 +519,7 @@ Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important;
 - OM 03 `pixnet_sidesticker_672x560` Jamie 人工驗收：文字、Logo、CTA、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性均 PASS。
 - OM 04 `Taboola_1067x600` Jamie 人工驗收：視覺、文字、Logo、黑白連動、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset、商品編輯器與 Viewer 構圖一致性及 Chrome 雙擊啟動均 PASS。
 - OM 05 `Taboola_1067x1067` Jamie 人工驗收：Chrome 雙擊啟動、文字、Logo、視覺定位、預設顏色、Logo 黑白連動、對位圖、單／雙／三商品智慧型置入、移動、縮放、旋轉、Reset 及商品編輯器與 Viewer 1:1 構圖一致性均 PASS。
+- Add Placement 第二輪 Jamie Manual Verification：Apple - BN 與 Apple - OM 的匯入後按鈕顯示、固定底部操作區、Modal 多選、去除前置編號、原有版位順序與編號保留、追加順序、自動切換、Workspace 狀態保留、暫存檔順序及 Export ZIP 相容性全部 PASS。第一輪發現的 OM 按鈕未顯示問題已加入 `itemActions` mount fallback 修正，第二輪 PASS。
 
 ## 6. 變更紀錄
 

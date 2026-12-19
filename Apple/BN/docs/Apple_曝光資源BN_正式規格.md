@@ -82,6 +82,10 @@ Descriptor 檔案位於 `Apple/BN/js/layout-01-ddcard-bn.js` 至 `layout-06-ar.j
 
 右側區塊包含匯入、商品圖片（適用版位）、背景色、Logo、文字與顏色、CTA（適用版位）及底部下載／重設。文字區塊預設收合；商品圖片位於匯入區塊下方。中央 Preview 滾輪只在可見版位間切換，400ms 防連跳；Ctrl／Cmd＋滾輪保留瀏覽器縮放。
 
+Excel 工單或 JSON 暫存檔成功匯入後，若目前 `visibleLayouts` 尚有未加入的正式版位，左側欄底部顯示「＋ 增加版位」。操作區固定於左側欄底部，版位清單獨立捲動；未匯入、Reset 後或全部六個正式版位已加入時，整個操作區隱藏且不保留空白。
+
+「增加版位」使用共用 Add Placement Modal，僅列出尚未加入的版位，顯示名稱不含前置編號，支援 Checkbox 多選。未選擇時「確認新增」disabled；取消、ESC 或 backdrop 關閉不修改工作區。新增版位承接目前 Workspace 的共用設定，原有版位順序、位置、顯示編號及編輯狀態均保留；新增版位接續於清單底部，同批新增版位依正式 `LAYOUTS` 順序排列，確認後切換至該批第一個新增版位。
+
 ### 4.2 Logo、文字與 CTA
 
 Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副標、小字依 descriptor 欄位共用顏色；SCBN 廠商名稱獨立。CTA 文案固定為 DDcard／Mall HBN「放心買 安心退」、POP UP／SCBN「逛逛去」；使用者只能調整 CTA 底色與字色，箭頭與文字同色。IG、AR 無 CTA。
@@ -94,7 +98,7 @@ Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副�
 
 ### 4.4 Excel、JSON、Export
 
-Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕，不截斷。Excel 不讀取商品欄位；商品由編輯器管理。JSON 內嵌商品原始圖片與構圖，匯入後仍可個別編輯。ZIP 只包含目前輸出範圍的正式圖片與一份完整 JSON，不包含 overlay 或 UI。
+Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕，不截斷。Excel 不讀取商品欄位；商品由編輯器管理。JSON 內嵌商品原始圖片與構圖，匯入後仍可個別編輯。追加版位會保存於目前 `visibleLayouts` 及 Workspace JSON，重新匯入後保留追加順序。ZIP 只包含目前輸出範圍的正式圖片與一份完整 JSON，不包含 overlay 或 UI；追加版位沿用既有正式 layout ID、輸出檔名、格式、metadata 及壓縮規則。
 
 ### 4.5 禁用詞
 
@@ -103,6 +107,7 @@ Excel、JSON 都採先驗證後提交；空白文字合法，超過上限拒絕�
 ## 5. 已確認限制與驗證狀態
 
 - 六個版位已通過 Jamie 視覺及功能人工驗收。
+- Add Placement 已完成並通過 Jamie BN／OM 第二輪人工驗收；BN 六個正式版位與 OM 九個正式版位的總數及未加入清單均由既有 `LAYOUTS` 提供，不寫死數量。
 - 正式控制台 Port 4179；獨立 Viewer Port 4178。
 - 對位 overlay 僅供人工校稿，不參與正式輸出。
 - Apple - OM 九個 Renderer、控制台串聯、Excel、Workspace JSON 及完整專案 ZIP 已完成；OM 使用專屬 schema、輸出契約及 `Apple_OM_` 命名，不影響本 BN 規格。
