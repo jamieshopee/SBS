@@ -26,7 +26,7 @@ Descriptor 檔案位於 `Apple/BN/js/layout-01-ddcard-bn.js` 至 `layout-06-ar.j
 - Canvas：531×792；背景由 style default `#0f3562` 填滿。
 - Logo：`Apple/shared/assets/Apple 授權經銷商_黑.png`／`_白.png`，Canvas box `x=35,y=103,w=457,h=50`，contain、等比、置中。
 - 文字：主標 `ShopeeNotoSans(content)-Medium`，40pt Photoshop／30pt Canvas，box `90,170,351,37`，上限 8；副標 Bold，60pt／45pt，box `43,221,445,57`，上限 7；小字 Medium，24pt／18pt，box `43,296,445,22`，上限 14。
-- 商品區域：`x=37,y=339,w=456,h=315`，共用 760×527 構圖 contain 映射。
+- 商品區域：原始範圍 `x=37,y=339,w=456,h=315`，共用 760×527 構圖 contain 映射。有小字時維持原始範圍；無小字時以可用空間上緣 `278`、下緣 `675` 及原始高度 `315` 套用共用垂直置中公式，新範圍 Y=`319`，僅上移 `20px`，X／W／H 不變。
 - CTA：固定「放心買 安心退」；box `145,675,240,44`，背景實際繪製 box `146,675,240,44`，radius 8；21.75pt Canvas、letter spacing 1.2、箭頭 11×18、gap 11、文字 X offset 2、箭頭 X offset 1。
 - 對位圖：`Apple/BN/assets/對位/DD Card BN.png`。
 
@@ -44,7 +44,7 @@ Descriptor 檔案位於 `Apple/BN/js/layout-01-ddcard-bn.js` 至 `layout-06-ar.j
 - 內部 ID：`04-pop-up`；Canvas 580×720；透明畫布上繪製圓角卡片 `x=53,y=27,w=475,h=658`，radius 40，卡片外維持透明。
 - Logo：box `90,105,400,50`，共用黑／白 PNG，等比置中。
 - 主標 Medium，40pt／30pt，box `90,172,400,38`，上限 8；副標 Bold，55pt／41.25pt，box `90,223,400,52`，上限 7；小字 1／2 Medium，28pt／21pt，box `90,285,400,28`、`90,320,400,28`，各上限 14。
-- 商品區域：`x=90,y=338,w=400,h=277`。
+- 商品區域：原始範圍 `x=90,y=338,w=400,h=277`。目前實際生效的小字判斷僅使用 `small1`；有小字時維持原始範圍，無小字時以可用空間上緣 `275`、下緣 `640` 及原始高度 `277` 套用共用垂直置中公式，新範圍 Y=`319`，僅上移 `19px`，X／W／H 不變。`small2` 不納入本規則。
 - CTA：固定「逛逛去」；box `177,640,226,60`，radius 30；31.5pt Canvas、letter spacing 1.75、箭頭 18×24、gap 16、文字 X offset 1、箭頭 X offset -0.75。
 - 對位圖：`Apple/BN/assets/對位/C2C POP UP.png`。
 
@@ -54,7 +54,7 @@ Descriptor 檔案位於 `Apple/BN/js/layout-01-ddcard-bn.js` 至 `layout-06-ar.j
 - Logo：box `x=161,y=382,w=580,h=82`，共用黑／白 PNG，等比置中。
 - IG 掛標：`Apple/BN/assets/IG掛標.png`，固定 900×162，位置 `x=0,y=119`，不隨 Logo mode 變色。
 - 主標 Medium，70pt／52.5pt，box `175,487,550,65`，上限 8；副標 Bold，88pt／66pt，box `136,570,630,82`，上限 7；小字 Medium，40pt／30pt，box `136,670,630,37`，上限 14。
-- 商品區域：共用基準 `x=71,y=791,w=760,h=527`。
+- 商品區域：原始範圍 `x=71,y=791,w=760,h=527`。有小字時維持原始範圍；無小字時以可用空間上緣 `652`、下緣 `1318` 及原始高度 `527` 套用共用垂直置中公式，新範圍 Y=`721.5`，僅上移 `69.5px`，X／W／H 不變；保留原始商品框底部至 Canvas 底部的 `282px` 留白。
 - CTA：不適用；右側不顯示 CTA 控制。
 - 對位圖：`Apple/BN/assets/對位/IG.png`。
 
@@ -95,6 +95,8 @@ Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副�
 共用構圖基準為 760×527、透明背景，最多 3 張原始圖片。每張圖片保存原始 Data URL 與獨立 Alpha Bounds、位置、scale、rotation、zIndex。支援 PNG、JPEG、WebP 及目前已接入的 TIFF 解碼；保留半透明像素，不破壞性裁切。商品可個別移動、縮放、旋轉及重疊，整組可移動／等比例縮放；不允許有效幾何越界。
 
 新增、替換、刪除、Reset、Confirm、Cancel、Undo／Redo、Command／Ctrl 快捷鍵與圖層排序均由 `product-composition-editor.js` 管理。排序只改變順序／zIndex，不改變商品變形資料。
+
+適用版位的商品範圍由共用 Renderer 依目前 `small1` 內容解析：空字串及僅包含空白均視為無小字，依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」重新計算 Y；有小字時使用 descriptor 原始商品範圍。此規則適用 BN 01、BN 03、BN 04；僅改變 Y，X／W／H、商品構圖、智慧置入及其他版位行為不變。
 
 ### 4.4 Excel、JSON、Export
 

@@ -109,7 +109,7 @@ OM 控制台不改寫既有 Renderer，也不改變既有版位視覺規格。
 ### 3.6.3 商品圖片
 
 - OM composition 基準：`657×486`。
-- 商品框：`x=16,y=236,w=228,h=169`。
+- 商品框：原始範圍 `x=16,y=236,w=228,h=169`。有小字時維持原始範圍；無小字時以可用空間上緣 `202`、下緣 `421` 及原始高度 `169` 套用共用垂直置中公式，新範圍 Y=`227`，僅上移 `9px`，X／W／H 不變。
 - 由 657×486 直接等比映射至商品框，比例為 `min(228/657,169/486)=0.3470319635`，完整構圖約為 `228×168.6575 px`，垂直置中。
 - 不使用 BN `760×527` 中間映射、不拉伸、不額外裁切；保留單／雙／三商品、移動、縮放、旋轉、重疊及圖層順序。
 
@@ -326,7 +326,7 @@ arrowOffsetX: 2.5555555555555556
 #### 3.10.3 商品圖片與對位
 
 - OM composition 基準：`657×486`。
-- 商品框：`x=110,y=595,w=741,h=550`。
+- 商品框：原始範圍 `x=110,y=595,w=741,h=550`。有小字時維持原始範圍；無小字時以可用空間上緣 `493`、Canvas 底部 `1200` 及原始高度 `550` 套用共用垂直置中公式，新範圍 Y=`571.5`，僅上移 `23.5px`，X／W／H 不變。`productImage.box` 與 `scaling.maxBox` 同步套用相同 Y 軸位移量；既有 `maxBox` 的 X／W／H 不變。
 - 等比映射比例：`1.1278538812785388`；映射尺寸約 `741×548.1369863013699 px`；水平偏移 `0`；垂直置中偏移約 `0.931506849315042 px`。
 - 新增商品大小滑桿；沿用 OM 03／05 已驗證的控制項、動態最大比例、各版位獨立狀態及 Reset 邏輯。最大商品框為 `x=55,y=596,w=850,h=548`；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
 
@@ -463,6 +463,8 @@ BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不�
 5. 自動排列、composition validation 與 Alpha Bounds 保留流程。
 6. `product-composition-renderer.js` 的 validation、mapping 與繪製中心。
 7. `layout-engine.js` 至正式 Renderer 的 compositionSize 傳遞。
+
+適用版位的有效商品範圍由 `layout-engine.js` 的 `resolveProductImageGeometry()` 解析。空字串及僅包含空白的 `small1` 均視為無小字，依 descriptor 的 `topY`／`bottomY` 與原始商品框高度套用剩餘可用空間垂直置中公式；有小字時回傳原始商品框。此解析不覆寫 descriptor、不累積位移；OM 06 的 `scaling.maxBox` 會跟隨相同 Y 軸位移。BN 03 的 `small2` 差異不在本次修改範圍。
 
 ### 4.1 Root Cause 與修正
 

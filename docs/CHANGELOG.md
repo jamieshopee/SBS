@@ -2,6 +2,15 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple BN／OM 無小字時商品圖片垂直置中
+
+- 完成 Apple - BN 與 Apple - OM 五個核准版位的「無小字時商品圖片於剩餘可用空間垂直置中」：BN 01 新 Y=`319`、BN 03 新 Y=`319`、BN 04 新 Y=`721.5`、OM 02 新 Y=`227`、OM 06 新 Y=`571.5`。
+- 有小字時完全維持原始商品圖片範圍；無小字時依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」計算，僅改變 Y，保留小數精度及原始 X／W／H。BN 04 保留商品框底部至 Canvas 底部 `282px` 留白；OM 06 使用 Canvas 底部作為可用空間下緣。
+- 共用 `Apple/shared/js/layout-engine.js` 的 `resolveProductImageGeometry()` 依實際 `small1` 內容判斷；空字串及純空白視為無小字，BN 03 不納入 `small2`。descriptor 保留原始商品框並提供核准 `topY`／`bottomY`；OM 06 的 `productImage.box` 與 `scaling.maxBox` 同步位移。
+- 不改商品構圖、商品大小、排列、間距、旋轉、相對位置、圖層順序、智慧置入、Workspace schema 或 UI；Preview／Export 共用同一套定位解析邏輯，其他版位維持原始行為。
+- Codex 自動化驗證與 Jamie Manual Validation 全部 PASS，涵蓋公式定位、工單匯入、手動刪除／補回小字、純空白、反覆切換、商品圖片編輯器、OM 06 商品大小調整、Workspace 暫存／匯入、Preview／Export 一致性及非目標版位回歸。
+- Code Commit：`b450ecb0ff52d60c3f884cacd443704aa8fbf623`；message：`feat(apple): center product images when small text is empty`；parent：`8b28621755cc277fc7670c9ea5a06a053a1e3c89`；6 files，40 insertions、7 deletions。
+
 ## Apple BN／OM Add Placement
 
 - 完成 Apple - BN 六個正式版位與 Apple - OM 九個正式版位的 Add Placement。正式版位總數與未加入清單均由既有 `LAYOUTS` 取得，不寫死數量。

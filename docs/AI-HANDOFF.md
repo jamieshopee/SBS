@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`30ccd9fb2fcab43fd52be5d912fb75349f7da898`。最新 Code Commit：`feat(apple): add placement selection after workspace import`；Parent：`c645d6a33c6b1357c86d66c83afcd9be42bd295f`。本次提交完成 BN／OM Add Placement：共用 Modal、左側固定底部操作區、runtime import state、`visibleLayouts` 追加順序與既有 Workspace／Export 機制整合。
+目前 HEAD：`b450ecb0ff52d60c3f884cacd443704aa8fbf623`。最新 Code Commit：`feat(apple): center product images when small text is empty`；Parent：`8b28621755cc277fc7670c9ea5a06a053a1e3c89`。本次提交完成 BN／OM 五個核准版位的無小字商品圖片垂直置中；本階段已同步更新五份核准文件，未建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -110,3 +110,11 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 ## 文件與變更
 
 任何已確認需求完成後，才更新相應正式文件與 Changelog。文件必須反映實際程式，不得把提案、未完成項目或未驗證項目寫成現行功能。
+
+## 無小字時商品圖片垂直置中
+
+- Code Commit：`b450ecb0ff52d60c3f884cacd443704aa8fbf623`；message：`feat(apple): center product images when small text is empty`；parent：`8b28621755cc277fc7670c9ea5a06a053a1e3c89`；6 files changed，40 insertions、7 deletions。
+- 功能僅適用 BN 01、BN 03、BN 04、OM 02、OM 06。有小字維持原始商品範圍；無小字依共用剩餘可用空間垂直置中公式，僅改變 Y，X／W／H 不變。空字串與純空白均視為無小字；BN 03 僅使用 `small1`。
+- 實作由 descriptor 的核准 `topY`／`bottomY` 與 shared `resolveProductImageGeometry()` 提供；不覆寫原始 descriptor、不累積位移、不改變商品構圖、智慧置入、Workspace schema、UI 或非目標版位。OM 06 的 `productImage.box` 與 `scaling.maxBox` 同步位移。
+- Codex 自動化驗證：公式座標、空字串／純空白、反覆切換、X／W／H、OM 06 同步位移、非目標版位、語法檢查及 `git diff --check` PASS。
+- Jamie Manual Validation：五個版位視覺效果、工單匯入、手動刪除／補回小字、純空白、反覆切換、商品構圖與編輯器、OM 06 商品大小調整、Workspace 暫存／匯入、Preview／Export 一致性及其他版位正常均 PASS。

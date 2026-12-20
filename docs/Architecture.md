@@ -99,6 +99,8 @@ Preview → renderLayoutToCanvas()
 
 `compositionSize` 同步影響 editor／overlay Canvas、CSS aspect ratio、pointer 座標、移動、縮放、旋轉、邊界限制、自動排列、validation、商品 Renderer 與 layout engine。BN 與 OM 共用同一套商品圖片編輯器，不複製 editor。
 
+適用版位的商品圖片範圍由 `Apple/shared/js/layout-engine.js` 的 `resolveProductImageGeometry()` 統一解析。descriptor 保留原始 `productImage.box`，另提供核准的剩餘可用空間 `topY`／`bottomY`；當目前實際生效的 `small1` 為空字串或僅包含空白時，依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」建立僅改變 Y 的暫時範圍，有小字時直接使用原始範圍。此功能僅啟用於 BN 01、BN 03、BN 04、OM 02、OM 06，不覆寫 descriptor、不累積位移、不改變商品構圖或智慧置入；OM 06 的 `scaling.maxBox` 同步套用相同 Y 軸位移。Preview 與 Export 均經由同一正式 Renderer 使用此解析結果，Workspace schema、UI 與非目標版位維持不變。
+
 OM 控制台以同一份 page-memory `workspace.productComposition` 跨目前九個控制台版位保存商品構圖，明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。OM Viewer 也直接使用同一基準；先前 OM Confirm 錯誤的根因是 `getCompositionScaleLimit()` 漏傳 `COMPOSITION_SIZE`，回落至 BN 預設 760×527；修正後 OM Confirm、editor validation 與 Renderer 均使用 657×486，未修改 shared editor 或 BN 預設。
 
 OM 03、05、06、08 沿用 BN Mall HBN 的商品大小控制；OM 03 最大商品框為 `x=36,y=238,w=600,h=234`，OM 05 最大商品框為 `x=61,y=523,w=945,h=486`，OM 06 最大商品框為 `x=55,y=596,w=850,h=548`，OM 08 最大商品框為 `x=62,y=566,w=1075,h=591`。各版位比例獨立保存，切換保留，Reset 恢復 100%；OM 01／02／04／07／09 不顯示滑桿。最大比例依實際商品 Composition 可見範圍及最大商品框動態計算，不使用固定正式上限。
