@@ -98,7 +98,8 @@ export const LAYOUT_04_POP_UP = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
 
   productImage: Object.freeze({
-    box: Object.freeze({ x: 90, y: 338, width: 400, height: 277 })
+    box: Object.freeze({ x: 90, y: 338, width: 400, height: 277 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 275, bottomY: 640 })
   }),
 
   cta: Object.freeze({

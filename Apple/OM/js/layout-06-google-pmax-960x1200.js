@@ -33,6 +33,7 @@ export const LAYOUT_06_GOOGLE_PMAX_960X1200 = Object.freeze({
   productImage: Object.freeze({
     compositionSize: Object.freeze({ width: 657, height: 486 }),
     box: Object.freeze({ x: 110, y: 595, width: 741, height: 550 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 493, bottomY: 1200 }),
     scaling: Object.freeze({
       maxBox: Object.freeze({ x: 55, y: 596, width: 850, height: 548 })
     })

@@ -92,7 +92,8 @@ export const LAYOUT_05_IG = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
 
   productImage: Object.freeze({
-    box: Object.freeze({ x: 71, y: 791, width: 760, height: 527 })
+    box: Object.freeze({ x: 71, y: 791, width: 760, height: 527 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 652, bottomY: 1318 })
   }),
 
   colorFields: Object.freeze([

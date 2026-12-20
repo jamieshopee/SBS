@@ -80,7 +80,8 @@ export const LAYOUT_01_DDCARD_BN = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
 
   productImage: Object.freeze({
-    box: Object.freeze({ x: 37, y: 339, width: 456, height: 315 })
+    box: Object.freeze({ x: 37, y: 339, width: 456, height: 315 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 278, bottomY: 675 })
   }),
 
   cta: Object.freeze({

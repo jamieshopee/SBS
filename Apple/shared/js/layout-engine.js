@@ -408,6 +408,32 @@ export function createInitialState(layout, styleId) {
   return state;
 }
 
+// 只對 descriptor 明確啟用的版位，在 small1 為空白時將原始商品框
+// 置於核准的剩餘可用空間垂直中央。原始 descriptor box 永不改寫。
+export function resolveProductImageGeometry(layout, state) {
+  const productImage = layout.productImage;
+  if (productImage === undefined) return null;
+
+  const originalBox = productImage.box;
+  const centering = productImage.emptySmallVerticalCentering;
+  const hasSmallText = String(state?.text?.small1 ?? "").trim() !== "";
+  if (!centering || hasSmallText) {
+    return {
+      box: originalBox,
+      clipBox: productImage.scaling?.maxBox ?? originalBox
+    };
+  }
+
+  const y = (centering.topY + centering.bottomY - originalBox.height) / 2;
+  const deltaY = y - originalBox.y;
+  const box = Object.freeze({ ...originalBox, y });
+  const originalMaxBox = productImage.scaling?.maxBox;
+  const clipBox = originalMaxBox === undefined
+    ? box
+    : Object.freeze({ ...originalMaxBox, y: originalMaxBox.y + deltaY });
+  return { box, clipBox };
+}
+
 function fillRoundedRect(context, box, radius, color) {
   const right = box.x + box.width;
   const bottom = box.y + box.height;
@@ -583,16 +609,18 @@ export async function renderLayout({ ctx, layout, styleId, state }) {
     state.productComposition !== undefined &&
     state.productComposition !== null
   ) {
+    const geometry = resolveProductImageGeometry(layout, state);
     const scaling = layout.productImage.scaling;
-    await renderProductComposition(ctx, state.productComposition, layout.productImage.box, {
+    await renderProductComposition(ctx, state.productComposition, geometry.box, {
       scale: scaling ? state.productScale ?? 1 : 1,
-      clipBox: scaling?.maxBox ?? layout.productImage.box,
+      clipBox: geometry.clipBox,
       compositionSize: layout.productImage.compositionSize
     });
   } else if (layout.productImage !== undefined && state.productImage?.dataUrl) {
+    const geometry = resolveProductImageGeometry(layout, state);
     const productImage = await loadImageDataUrl(state.productImage.dataUrl, `${layout.name} 商品圖片`);
     const productRect = computeContainRect(
-      layout.productImage.box,
+      geometry.box,
       productImage.naturalWidth,
       productImage.naturalHeight,
       "center"

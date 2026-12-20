@@ -32,7 +32,8 @@ export const LAYOUT_02_PIXNET_SIDESTICKER_260X480 = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
   productImage: Object.freeze({
     compositionSize: Object.freeze({ width: 657, height: 486 }),
-    box: Object.freeze({ x: 16, y: 236, width: 228, height: 169 })
+    box: Object.freeze({ x: 16, y: 236, width: 228, height: 169 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 202, bottomY: 421 })
   }),
   cta: Object.freeze({
     box: Object.freeze({ x: 59, y: 421, width: 142, height: 36 }),
