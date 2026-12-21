@@ -265,7 +265,6 @@ export async function openProductCompositionEditor({
         <div class="sbs-product-editor-header-actions">
           <button type="button" data-editor-action="undo" disabled>Undo</button>
           <button type="button" data-editor-action="redo" disabled>Redo</button>
-          <button type="button" class="sbs-editor-close" data-editor-action="cancel" aria-label="關閉商品圖片編輯器">×</button>
         </div>
       </header>
       <div class="sbs-product-editor-body">
