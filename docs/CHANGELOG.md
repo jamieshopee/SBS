@@ -2,6 +2,16 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple BN／OM 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
+
+- Root Cause Inspection 確認舊版 `detectAlphaBounds()` 將 Alpha `>= 1` 視為有效像素；四周 Alpha=1 的極低透明度殘留會使有效邊界過大，導致商品初始顯示尺寸偏小及選取框包含透明空白。問題分類為 Bug，非 UX 或 Architecture 調整。
+- 共用有效像素判定調整為 Alpha `>= 2`：Alpha=0／1 不納入有效邊界，Alpha `>= 2` 納入。實作位於 `Apple/shared/js/product-composition.js` 的 `detectAlphaBounds()`，條件為 `if (rgba[(y * width + x) * 4 + 3] < 2) continue;`。
+- Apple-BN 六個版位與 Apple-OM 九個版位共用此次修正。新增／替換圖片及 `legacyProductImage` 初次轉換使用新 Alpha Bounds；恢復自動排列仍沿用目前 `item.alphaBounds`。
+- 既有 Workspace 的 `alphaBounds` 維持原樣，不重新計算、不進行資料遷移，不修改 Workspace schema／version。原始 Data URL、RGBA、透明度、fallback、智慧排列、Renderer、Editor、compositionSize、暫存與匯出流程維持不變；BN 為 760×527，OM 為 657×486。
+- Codex 合成 RGBA 測試與靜態檢查 PASS；Code Final Integrity Review PASS；Code Commit Post-Commit Verification PASS。原始 `MacBook Neo(側)-Photoroom.webp` Alpha 數值／邊界座標未由 Codex 實測，記為 NOT TESTED；未宣稱 Codex Browser Manual Validation PASS。
+- Jamie Manual Validation（2026-12-21）七項全部 PASS：BN／OM 新增、替換、恢復自動排列、基本編輯與多商品排列、既有 Workspace 匯入、新 Workspace 暫存／重新匯入／ZIP 匯出。
+- Code Commit：`5c1bb1125879caccd0c4352b0c17178e292ad233`；message：`fix(apple): ignore near-transparent pixels in product image bounds`；parent：`47b0edb567e7d0bac9c2fe23996d16e1fbe4fd85`；1 file changed，1 insertion、1 deletion。
+
 ## Apple BN／OM 無小字時商品圖片垂直置中
 
 - 完成 Apple - BN 與 Apple - OM 五個核准版位的「無小字時商品圖片於剩餘可用空間垂直置中」：BN 01 新 Y=`319`、BN 03 新 Y=`319`、BN 04 新 Y=`721.5`、OM 02 新 Y=`227`、OM 06 新 Y=`571.5`。

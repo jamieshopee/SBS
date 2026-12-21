@@ -94,6 +94,12 @@ Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副�
 
 共用構圖基準為 760×527、透明背景，最多 3 張原始圖片。每張圖片保存原始 Data URL 與獨立 Alpha Bounds、位置、scale、rotation、zIndex。支援 PNG、JPEG、WebP 及目前已接入的 TIFF 解碼；保留半透明像素，不破壞性裁切。商品可個別移動、縮放、旋轉及重疊，整組可移動／等比例縮放；不允許有效幾何越界。
 
+#### 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
+
+商品圖片有效邊界由共用 `detectAlphaBounds()` 判定；現行有效像素條件為 Alpha `>= 2`，Alpha `0` 與 `1` 不納入邊界計算。新增及替換商品圖片沿用既有解碼流程取得新的 Alpha Bounds，再依既有智慧置入規則計算初始縮放、置中與選取框。這是 Alpha 邊界判定 Bug 修正，不是 UX 或商品圖片編輯器架構調整。
+
+既有 Workspace 已保存的 `alphaBounds` 維持原樣，不重新計算、不進行資料遷移，也不修改 Workspace schema 或 version。恢復自動排列仍沿用目前 `item.alphaBounds`；原始 Data URL、RGBA 像素、透明度、無有效像素時的 `null` fallback，以及既有排列、操作與輸出規則均維持不變。
+
 新增、替換、刪除、Reset、Confirm、Cancel、Undo／Redo、Command／Ctrl 快捷鍵與圖層排序均由 `product-composition-editor.js` 管理。排序只改變順序／zIndex，不改變商品變形資料。
 
 適用版位的商品範圍由共用 Renderer 依目前 `small1` 內容解析：空字串及僅包含空白均視為無小字，依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」重新計算 Y；有小字時使用 descriptor 原始商品範圍。此規則適用 BN 01、BN 03、BN 04；僅改變 Y，X／W／H、商品構圖、智慧置入及其他版位行為不變。

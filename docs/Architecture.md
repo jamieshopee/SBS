@@ -107,6 +107,12 @@ OM 03、05、06、08 沿用 BN Mall HBN 的商品大小控制；OM 03 最大商�
 
 商品編輯器採 Draft State／Committed State；Confirm 才更新 workspace，Cancel 不影響已確認構圖。支援新增、替換、刪除、Alpha Bounds、拖曳、等比例縮放、旋轉、重疊、圖層排序、群組移動／縮放、Undo／Redo、快捷鍵與恢復自動排列。
 
+### 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
+
+商品圖片的 Alpha Bounds 由 `Apple/shared/js/product-composition.js` 的 `detectAlphaBounds()` 統一判定；現行有效像素為 Alpha `>= 2`，因此 Alpha=0 與 Alpha=1 不納入有效邊界，Alpha `>= 2` 才納入。此修正同時適用 Apple-BN 六個版位與 Apple-OM 九個版位，新增／替換圖片沿用既有解碼流程，並由既有智慧置入流程套用至初始縮放、置中與選取框。問題分類為 Bug，不是 UX 或 Architecture 重設。
+
+既有 Workspace 保存的 `alphaBounds` 不重新計算、不遷移，Workspace schema／version 不變；Reset 仍沿用目前 `item.alphaBounds`。原始 Data URL、RGBA 像素、透明度、`null` fallback、排列規則、Renderer、Editor、compositionSize、暫存與匯出流程均維持不變。BN compositionSize 為 760×527，OM compositionSize 為 657×486。
+
 ## 文字、Logo 與顏色
 
 加權字數規則由 `text-validation.js` 提供：中文 1 unit，英文／數字／符號 0.5 unit；超限 rollback，不靜默截斷。共用主標、副標、小字及個別 SCBN／AR 欄位依 descriptor 的 `textOrder` 與 `colorKey` 決定。

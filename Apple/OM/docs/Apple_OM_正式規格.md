@@ -472,6 +472,14 @@ BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不�
 
 Tooltip 問題的根因是 OM Viewer 缺少 `[hidden] { display:none !important; }`，使 shared Tooltip 的 `display:grid` 覆蓋 hidden 狀態。修正只加入 OM Viewer 的區域 hidden 規則，保留 shared Tooltip 的 mouseenter、focus、離開及失焦行為。
 
+#### 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
+
+商品圖片四周若存在 Alpha=1 的極低透明度殘留像素，舊版 `detectAlphaBounds()` 會將其視為有效像素，造成有效邊界過大、商品初始顯示尺寸偏小及選取框包含透明空白。問題分類為 Bug，不是 UX 或 Architecture 調整。
+
+現行共用有效像素條件為 Alpha `>= 2`；Alpha=0 與 Alpha=1 不納入有效邊界，Alpha `>= 2` 才納入。實作位於 `Apple/shared/js/product-composition.js` 的 `detectAlphaBounds()`，判定條件為：`if (rgba[(y * width + x) * 4 + 3] < 2) continue;`。Apple-OM 九個版位與 Apple-BN 六個版位共用此修正；新增、替換及 `legacyProductImage` 初次轉換沿用既有解碼流程，恢復自動排列仍使用目前保存的 `item.alphaBounds`。
+
+既有 Workspace 已保存的 `alphaBounds` 不重新計算、不進行資料遷移，Workspace schema／version 不變。原始 Data URL、RGBA 像素與透明度不變；既有 fallback、智慧排列、Renderer、Editor、compositionSize、暫存及匯出流程不變。OM compositionSize 維持 657×486，BN compositionSize 維持 760×527。
+
 ### 4.2 控制台商品構圖與版位大小
 
 - OM 控制台以同一份 page-memory `workspace.productComposition` 跨九個版位保存商品構圖，呼叫端明確傳入 `COMPOSITION_SIZE={ width: 657, height: 486 }`。

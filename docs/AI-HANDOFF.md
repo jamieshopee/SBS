@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`b450ecb0ff52d60c3f884cacd443704aa8fbf623`。最新 Code Commit：`feat(apple): center product images when small text is empty`；Parent：`8b28621755cc277fc7670c9ea5a06a053a1e3c89`。本次提交完成 BN／OM 五個核准版位的無小字商品圖片垂直置中；本階段已同步更新五份核准文件，未建立 Docs Commit。
+目前 HEAD：`5c1bb1125879caccd0c4352b0c17178e292ad233`。最新 Code Commit：`fix(apple): ignore near-transparent pixels in product image bounds`；Parent：`47b0edb567e7d0bac9c2fe23996d16e1fbe4fd85`。本次提交完成 Apple-BN／Apple-OM 共用商品圖片 Alpha Bounds threshold 修正；本階段文件更新尚待建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -118,3 +118,12 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 - 實作由 descriptor 的核准 `topY`／`bottomY` 與 shared `resolveProductImageGeometry()` 提供；不覆寫原始 descriptor、不累積位移、不改變商品構圖、智慧置入、Workspace schema、UI 或非目標版位。OM 06 的 `productImage.box` 與 `scaling.maxBox` 同步位移。
 - Codex 自動化驗證：公式座標、空字串／純空白、反覆切換、X／W／H、OM 06 同步位移、非目標版位、語法檢查及 `git diff --check` PASS。
 - Jamie Manual Validation：五個版位視覺效果、工單匯入、手動刪除／補回小字、純空白、反覆切換、商品構圖與編輯器、OM 06 商品大小調整、Workspace 暫存／匯入、Preview／Export 一致性及其他版位正常均 PASS。
+
+## 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
+
+- Root Cause Inspection：確認舊版 `detectAlphaBounds()` 將 Alpha `>= 1` 視為有效像素；四周 Alpha=1 殘留會擴大有效邊界，造成商品初始顯示尺寸偏小及選取框包含透明空白。問題分類為 Bug，非 UX 或 Architecture 調整。
+- 實作：`Apple/shared/js/product-composition.js` 的 `detectAlphaBounds()` 改為 `if (rgba[(y * width + x) * 4 + 3] < 2) continue;`；Alpha=0／1 忽略，Alpha `>= 2` 納入。BN 六個版位與 OM 九個版位共用此邏輯。
+- 行為：新增／替換商品圖片及 `legacyProductImage` 初次轉換沿用既有解碼流程；恢復自動排列沿用目前 `item.alphaBounds`。既有 Workspace 的 `alphaBounds` 不重新計算、不遷移，schema／version 不變；原始 Data URL、RGBA、透明度、fallback、排列、Renderer、Editor、compositionSize、暫存與匯出不變。
+- Code Commit：`5c1bb1125879caccd0c4352b0c17178e292ad233`；message：`fix(apple): ignore near-transparent pixels in product image bounds`；parent：`47b0edb567e7d0bac9c2fe23996d16e1fbe4fd85`；1 file changed，1 insertion、1 deletion。
+- Implementation Verification：合成 RGBA 測試與靜態檢查 PASS；Code Final Integrity Review PASS；Code Commit Post-Commit Verification PASS。Codex 未取得原始問題圖片，原始圖片 Alpha 數值／邊界座標測試為 NOT TESTED，未執行 Browser Manual Validation。
+- Jamie Manual Validation（2026-12-21）：Apple-BN 新增、Apple-OM 新增、替換、恢復自動排列、拖曳／縮放／旋轉／多商品排列、既有 Workspace 匯入畫面一致、新 Workspace 暫存／重新匯入／ZIP 匯出，七項全部 PASS。此人工驗收與 Codex 合成 RGBA 測試分開記錄。
