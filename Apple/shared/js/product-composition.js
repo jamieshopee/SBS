@@ -44,7 +44,7 @@ export function detectAlphaBounds(rgba, width, height) {
   let maxY = -1;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (rgba[(y * width + x) * 4 + 3] <= 0) continue;
+      if (rgba[(y * width + x) * 4 + 3] < 2) continue;
       minX = Math.min(minX, x);
       minY = Math.min(minY, y);
       maxX = Math.max(maxX, x);
