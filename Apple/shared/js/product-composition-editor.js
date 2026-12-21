@@ -261,7 +261,7 @@ export async function openProductCompositionEditor({
   modal.innerHTML = `
     <div class="sbs-product-editor-panel">
       <header class="sbs-product-editor-header">
-        <h2>商品圖片編輯器</h2>
+        <h2>商品圖片編輯</h2>
         <div class="sbs-product-editor-header-actions">
           <button type="button" data-editor-action="undo" disabled>Undo</button>
           <button type="button" data-editor-action="redo" disabled>Redo</button>
