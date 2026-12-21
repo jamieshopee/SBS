@@ -2,6 +2,14 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple BN／OM 商品圖片編輯器移除重複關閉按鈕（2026-12-21）
+
+- Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`；移除商品圖片編輯器右上角 X 關閉按鈕，保留右下角「取消」與「確認」。原 X 與取消按鈕共用 `close(false)` 關閉邏輯，本次僅移除重複 UI 操作入口。
+- Undo／Redo 沿用既有靠右排列，未額外調整版面。取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。
+- 實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 均 PASS。
+- Jamie Manual Validation（2026-12-21）全部 PASS：Apple-BN／Apple-OM X 移除、Undo／Redo 靠右排列、取消／確認、ESC／背景點擊、商品圖片基本編輯操作及其他 Modal 不受影響。
+- Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`；parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`；2 files changed，2 deletions。Docs Commit：尚待建立。
+
 ## Apple OM 08／OM 09 無小字時商品圖片垂直置中
 
 - 將 `08_Google_Pmax_1200x1200` 與 `09_CPAS_1080x1080` 納入無小字時商品圖片於剩餘可用空間垂直置中功能；適用版位總數由六個增加為八個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06、OM 08、OM 09。兩個版位皆為依實際版面構成核准新增的正方形版位，不代表其他正方形或無 CTA 版位自動啟用。

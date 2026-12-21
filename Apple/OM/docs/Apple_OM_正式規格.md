@@ -459,6 +459,12 @@ arrowOffsetX: 2.5555555555555556
 
 BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不複製 editor。BN 未傳入 `compositionSize` 時使用全域預設 760×527；OM 各獨立版位由呼叫端指定 657×486。OM 尺寸不修改全域預設，也不污染其他 editor instance 或 BN。
 
+#### 商品圖片編輯器 UI／UX Improvement（2026-12-21）
+
+Apple-BN 與 Apple-OM 共用商品圖片編輯器；已移除右上角 X 關閉按鈕，保留右下角「取消」與「確認」。原 X 與取消按鈕共用 `close(false)` 關閉邏輯，本次僅移除重複 UI 操作入口。Undo／Redo 沿用既有靠右排列，未額外調整版面。
+
+取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；本次不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`。
+
 `normalizeCompositionSize()` 驗證呼叫端尺寸。有效尺寸由 editor 傳入：
 
 1. editor Canvas 與 overlay Canvas 實際尺寸。

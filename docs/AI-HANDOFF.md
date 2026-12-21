@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`36216d5dda07e7dac3b9cd24baa202b217a9e8c0`。最新 Code Commit：`feat(om): enable empty small text centering for pmax and cpas square layouts`；Parent：`f46f551db769d11791ec90c6ab1c78b0bf62240b`。本次提交將 OM 08／OM 09 納入無小字商品圖片垂直置中；本階段文件更新尚待建立 Docs Commit。
+目前 HEAD：`b47c47f272d8d48092003e8b8062c9353a0d636a`。最新 Code Commit：`refactor(apple): remove redundant product editor close button`；Parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`。本次 UI／UX Improvement 移除商品圖片編輯器右上角 X，保留右下角「取消」與「確認」；本階段文件更新尚待建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -146,3 +146,11 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 - Code Commit：`5c1bb1125879caccd0c4352b0c17178e292ad233`；message：`fix(apple): ignore near-transparent pixels in product image bounds`；parent：`47b0edb567e7d0bac9c2fe23996d16e1fbe4fd85`；1 file changed，1 insertion、1 deletion。
 - Implementation Verification：合成 RGBA 測試與靜態檢查 PASS；Code Final Integrity Review PASS；Code Commit Post-Commit Verification PASS。Codex 未取得原始問題圖片，原始圖片 Alpha 數值／邊界座標測試為 NOT TESTED，未執行 Browser Manual Validation。
 - Jamie Manual Validation（2026-12-21）：Apple-BN 新增、Apple-OM 新增、替換、恢復自動排列、拖曳／縮放／旋轉／多商品排列、既有 Workspace 匯入畫面一致、新 Workspace 暫存／重新匯入／ZIP 匯出，七項全部 PASS。此人工驗收與 Codex 合成 RGBA 測試分開記錄。
+
+## 商品圖片編輯器移除重複關閉按鈕（2026-12-21）
+
+- Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`；移除右上角 X 關閉按鈕，保留右下角「取消」與「確認」。原 X 與取消按鈕共用 `close(false)` 關閉邏輯，本次僅移除重複 UI 操作入口。
+- Undo／Redo 沿用既有靠右排列，未額外調整版面。取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。
+- 實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 均 PASS。
+- Jamie Manual Validation（2026-12-21）全部 PASS：BN／OM X 移除、Undo／Redo 靠右、取消／確認、ESC／背景點擊、商品圖片基本編輯操作及其他 Modal 影響檢查。
+- Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`；parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`；2 files changed，2 deletions。Docs Commit：尚待建立。

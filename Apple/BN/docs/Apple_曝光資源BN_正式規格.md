@@ -102,6 +102,12 @@ Logo Auto 使用共用亮度判斷，也可手動黑色／白色。主標、副�
 
 新增、替換、刪除、Reset、Confirm、Cancel、Undo／Redo、Command／Ctrl 快捷鍵與圖層排序均由 `product-composition-editor.js` 管理。排序只改變順序／zIndex，不改變商品變形資料。
 
+#### 商品圖片編輯器 UI／UX Improvement（2026-12-21）
+
+Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`。商品圖片編輯器已移除右上角 X 關閉按鈕，保留右下角「取消」與「確認」；原 X 與取消按鈕共用 `close(false)` 關閉邏輯，本次僅移除重複 UI 操作入口。Undo／Redo 沿用既有靠右排列，未額外調整版面。
+
+取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；本次不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`。
+
 適用版位的商品範圍由共用 Renderer 依目前 `small1` 內容解析：空字串及僅包含空白均視為無小字，依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」重新計算 Y；有小字時使用 descriptor 原始商品範圍。此規則適用 BN 01、BN 03、BN 04；僅改變 Y，X／W／H、商品構圖、智慧置入及其他版位行為不變。
 
 ### 4.4 Excel、JSON、Export
