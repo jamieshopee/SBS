@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`5c1bb1125879caccd0c4352b0c17178e292ad233`。最新 Code Commit：`fix(apple): ignore near-transparent pixels in product image bounds`；Parent：`47b0edb567e7d0bac9c2fe23996d16e1fbe4fd85`。本次提交完成 Apple-BN／Apple-OM 共用商品圖片 Alpha Bounds threshold 修正；本階段文件更新尚待建立 Docs Commit。
+目前 HEAD：`c8dffe7ab4fd179a7a6213120e3e984f27d5bc35`。最新 Code Commit：`feat(om): enable empty small text centering for pixnet 672x560`；Parent：`2ca3397109c50110121a677bc573f6ff8c684d9d`。本次提交將 OM 03 納入無小字商品圖片垂直置中；本階段文件更新尚待建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -118,6 +118,15 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 - 實作由 descriptor 的核准 `topY`／`bottomY` 與 shared `resolveProductImageGeometry()` 提供；不覆寫原始 descriptor、不累積位移、不改變商品構圖、智慧置入、Workspace schema、UI 或非目標版位。OM 06 的 `productImage.box` 與 `scaling.maxBox` 同步位移。
 - Codex 自動化驗證：公式座標、空字串／純空白、反覆切換、X／W／H、OM 06 同步位移、非目標版位、語法檢查及 `git diff --check` PASS。
 - Jamie Manual Validation：五個版位視覺效果、工單匯入、手動刪除／補回小字、純空白、反覆切換、商品構圖與編輯器、OM 06 商品大小調整、Workspace 暫存／匯入、Preview／Export 一致性及其他版位正常均 PASS。
+
+## OM 03 無小字時商品圖片垂直置中
+
+- Code Commit：`c8dffe7ab4fd179a7a6213120e3e984f27d5bc35`；message：`feat(om): enable empty small text centering for pixnet 672x560`；parent：`2ca3397109c50110121a677bc573f6ff8c684d9d`；1 file changed，1 insertion。
+- OM 03 `pixnet_sidesticker_672x560` Canvas 為 672×560，實際生效小字欄位為 `small1`。副標下緣 Y=`190`、CTA 上緣 Y=`492`；原始商品框為 `x=178,y=238,w=316,h=234`，無小字依共用公式得到 `x=178,y=224,w=316,h=234`，上移 `14px`。
+- 無小字時 `scaling.maxBox` 由 `x=36,y=238,w=600,h=234` 同步移至 `x=36,y=224,w=600,h=234`；兩個框與副標、CTA 的間距皆為 `34px`。有 `small1` 時恢復原始位置，空白與純空白均視為無小字，反覆切換不累積位移。
+- 本次僅於 OM 03 descriptor 新增 `emptySmallVerticalCentering` 的 `topY=190`、`bottomY=492`；沿用既有 `resolveProductImageGeometry()`，未寫死 Y=`224`，未修改共用 Renderer、商品構圖、智慧置入、Workspace schema、UI 或其他版位。OM 03 是依實際版面構成核准新增的橫式版位，不代表其他橫式版位自動啟用。
+- Codex 自動化驗證：有／無／純空白小字、商品框與 `maxBox` 定位、X／W／H、反覆切換、前次五個版位回歸、非目標 BN 02、`node --check`、`git diff --check` 及 Preview／Export 共用定位解析邏輯均 PASS。
+- Jamie Manual Validation（2026-12-21）八項全部 PASS：有小字原始位置、刪除小字上移 14px、補回小字恢復、純空白、反覆切換、商品編輯器／大小／排列／旋轉／縮放、暫存下載／重新匯入，以及 Preview／Export 實際輸出一致性。
 
 ## 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
 

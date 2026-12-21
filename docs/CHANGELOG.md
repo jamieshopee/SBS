@@ -2,6 +2,15 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple OM 03 無小字時商品圖片垂直置中
+
+- 將 `03_pixnet_sidesticker_672x560` 納入無小字時商品圖片於剩餘可用空間垂直置中功能。此版位 Canvas 為 672×560，係依實際版面構成核准新增，不代表其他橫式版位自動啟用；適用版位總數由五個增加為六個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06。
+- OM 03 實際生效小字欄位為 `small1`；副標下緣 Y=`190`、CTA 上緣 Y=`492`，原始商品框 `x=178,y=238,w=316,h=234`，依共用公式得到無小字 Y=`224`，上移 `14px`，調整後與副標及 CTA 的間距皆為 `34px`。
+- 無小字時 `scaling.maxBox` 同步由 `x=36,y=238,w=600,h=234` 移至 `x=36,y=224,w=600,h=234`；有小字維持原始位置，無小字或純空白啟用置中，補回小字恢復原始位置，反覆切換不累積位移。
+- 本次僅於 `Apple/OM/js/layout-03-pixnet-sidesticker-672x560.js` 新增 `emptySmallVerticalCentering: { topY: 190, bottomY: 492 }`，沿用 `resolveProductImageGeometry()`，不寫死 Y=`224`，不修改共用 Renderer、商品構圖、智慧置入、Workspace schema、UI 或其他版位。
+- Codex 自動化驗證與 Jamie Manual Validation（2026-12-21）全部 PASS；Jamie 八項驗收涵蓋有／無／純空白小字、反覆切換、商品編輯器與大小／排列／旋轉／縮放、暫存下載／重新匯入及 Preview／Export 一致性。
+- Code Commit：`c8dffe7ab4fd179a7a6213120e3e984f27d5bc35`；message：`feat(om): enable empty small text centering for pixnet 672x560`；parent：`2ca3397109c50110121a677bc573f6ff8c684d9d`；1 file changed，1 insertion。
+
 ## Apple BN／OM 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
 
 - Root Cause Inspection 確認舊版 `detectAlphaBounds()` 將 Alpha `>= 1` 視為有效像素；四周 Alpha=1 的極低透明度殘留會使有效邊界過大，導致商品初始顯示尺寸偏小及選取框包含透明空白。問題分類為 Bug，非 UX 或 Architecture 調整。
