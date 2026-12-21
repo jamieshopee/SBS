@@ -32,7 +32,8 @@ export const LAYOUT_09_CPAS_1080X1080 = Object.freeze({
   directFields: Object.freeze(["subtitle"]),
   productImage: Object.freeze({
     compositionSize: Object.freeze({ width: 657, height: 486 }),
-    box: Object.freeze({ x: 208, y: 540, width: 664, height: 493 })
+    box: Object.freeze({ x: 208, y: 540, width: 664, height: 493 }),
+    emptySmallVerticalCentering: Object.freeze({ topY: 444, bottomY: 1080 })
   }),
   colorFields: Object.freeze([
     Object.freeze({ id: "background", label: "背景色" }),
