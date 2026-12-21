@@ -2,6 +2,15 @@
 
 本文件記錄 SBS 自原始 SPX 複製建立後的主要功能與架構調整。歷史日期、Commit、Hash、Tag 與 Release 未有可靠紀錄者不補寫。
 
+## Apple OM 08／OM 09 無小字時商品圖片垂直置中
+
+- 將 `08_Google_Pmax_1200x1200` 與 `09_CPAS_1080x1080` 納入無小字時商品圖片於剩餘可用空間垂直置中功能；適用版位總數由六個增加為八個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06、OM 08、OM 09。兩個版位皆為依實際版面構成核准新增的正方形版位，不代表其他正方形或無 CTA 版位自動啟用。
+- OM 08 實際生效小字欄位為 `small1`，副標下緣 Y=`459`，採 Canvas 底部 Y=`1200` 為下緣；原始商品框 `x=201,y=566,w=798,h=591`，無小字 Y=`534`，上移 `32px`，上下間距皆為 `75px`。`scaling.maxBox` 同步由 `x=62,y=566,w=1075,h=591` 移至 `x=62,y=534,w=1075,h=591`。
+- OM 09 實際生效小字欄位為 `small1`，副標下緣 Y=`444`，採 Canvas 底部 Y=`1080` 為下緣；原始商品框 `x=208,y=540,w=664,h=493`，無小字 Y=`515.5`，上移 `24.5px`，上下間距皆為 `71.5px`。OM 09 無 `scaling.maxBox`，未新增，保留小數座標精度。
+- 兩個版位均有小字時維持原始位置，無小字或純空白時套用共用公式，補回小字恢復原始位置，反覆切換不累積位移；僅改變 Y，不改商品構圖、商品大小、排列、間距、旋轉、智慧置入、Workspace schema 或 UI。沿用 `resolveProductImageGeometry()`，未寫死新 Y。
+- Codex 自動化驗證與 Jamie Manual Validation（2026-12-21）全部 PASS；OM 08／OM 09 各八項、共十六項人工驗收均通過，涵蓋小字切換、純空白、反覆切換、商品編輯器、暫存／重新匯入及 Preview／Export 一致性。
+- Code Commit：`36216d5dda07e7dac3b9cd24baa202b217a9e8c0`；message：`feat(om): enable empty small text centering for pmax and cpas square layouts`；parent：`f46f551db769d11791ec90c6ab1c78b0bf62240b`；2 files，3 insertions、1 deletion。
+
 ## Apple OM 03 無小字時商品圖片垂直置中
 
 - 將 `03_pixnet_sidesticker_672x560` 納入無小字時商品圖片於剩餘可用空間垂直置中功能。此版位 Canvas 為 672×560，係依實際版面構成核准新增，不代表其他橫式版位自動啟用；適用版位總數由五個增加為六個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06。

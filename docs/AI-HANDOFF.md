@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`c8dffe7ab4fd179a7a6213120e3e984f27d5bc35`。最新 Code Commit：`feat(om): enable empty small text centering for pixnet 672x560`；Parent：`2ca3397109c50110121a677bc573f6ff8c684d9d`。本次提交將 OM 03 納入無小字商品圖片垂直置中；本階段文件更新尚待建立 Docs Commit。
+目前 HEAD：`36216d5dda07e7dac3b9cd24baa202b217a9e8c0`。最新 Code Commit：`feat(om): enable empty small text centering for pmax and cpas square layouts`；Parent：`f46f551db769d11791ec90c6ab1c78b0bf62240b`。本次提交將 OM 08／OM 09 納入無小字商品圖片垂直置中；本階段文件更新尚待建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -127,6 +127,16 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 - 本次僅於 OM 03 descriptor 新增 `emptySmallVerticalCentering` 的 `topY=190`、`bottomY=492`；沿用既有 `resolveProductImageGeometry()`，未寫死 Y=`224`，未修改共用 Renderer、商品構圖、智慧置入、Workspace schema、UI 或其他版位。OM 03 是依實際版面構成核准新增的橫式版位，不代表其他橫式版位自動啟用。
 - Codex 自動化驗證：有／無／純空白小字、商品框與 `maxBox` 定位、X／W／H、反覆切換、前次五個版位回歸、非目標 BN 02、`node --check`、`git diff --check` 及 Preview／Export 共用定位解析邏輯均 PASS。
 - Jamie Manual Validation（2026-12-21）八項全部 PASS：有小字原始位置、刪除小字上移 14px、補回小字恢復、純空白、反覆切換、商品編輯器／大小／排列／旋轉／縮放、暫存下載／重新匯入，以及 Preview／Export 實際輸出一致性。
+
+## OM 08／OM 09 無小字時商品圖片垂直置中
+
+- Code Commit：`36216d5dda07e7dac3b9cd24baa202b217a9e8c0`；message：`feat(om): enable empty small text centering for pmax and cpas square layouts`；parent：`f46f551db769d11791ec90c6ab1c78b0bf62240b`；2 files changed，3 insertions、1 deletion。
+- 功能適用版位由六個增加為八個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06、OM 08、OM 09。OM 08／OM 09 為依實際版面構成核准新增的正方形版位，不代表其他正方形或無 CTA 版位自動啟用。
+- OM 08 Canvas 1200×1200，`small1` 為實際生效小字欄位；副標下緣 Y=`459`，以 Canvas 底部 Y=`1200` 為可用空間下緣。原始商品框 `x=201,y=566,w=798,h=591`，無小字依共用公式得到 `x=201,y=534,w=798,h=591`，上移 `32px`；`scaling.maxBox` 同步由 `x=62,y=566,w=1075,h=591` 移至 `x=62,y=534,w=1075,h=591`，上下間距皆為 `75px`。
+- OM 09 Canvas 1080×1080，`small1` 為實際生效小字欄位；副標下緣 Y=`444`，以 Canvas 底部 Y=`1080` 為可用空間下緣。原始商品框 `x=208,y=540,w=664,h=493`，無小字依共用公式得到 `x=208,y=515.5,w=664,h=493`，上移 `24.5px`，上下間距皆為 `71.5px`；OM 09 無 `scaling.maxBox`，未新增。
+- 有 `small1` 時維持原始位置，無 `small1` 或純空白時啟用置中，補回小字恢復原始位置，反覆切換不累積位移；X／W／H、商品構圖、智慧置入、Workspace schema、UI 及共用 Renderer 均不變。沿用既有 `resolveProductImageGeometry()`，未寫死新 Y。
+- Codex 自動化驗證：OM 08／OM 09 有／無／純空白小字、商品框與 `maxBox`、X／W／H、反覆切換、上下間距、邊界／重疊、前次六個版位回歸、非目標 BN 02、Preview／Export 共用定位邏輯、兩個 descriptor `node --check` 與 `git diff --check` 均 PASS。
+- Jamie Manual Validation（2026-12-21）：OM 08 與 OM 09 各八項、共十六項全部 PASS，包含小字切換、純空白、反覆切換、商品編輯器／大小／排列／旋轉／縮放、暫存下載／重新匯入及 Preview／Export 實際輸出一致性。
 
 ## 商品圖片 Alpha Bounds threshold 修正（2026-12-21）
 

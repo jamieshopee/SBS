@@ -402,7 +402,8 @@ arrowOffsetX: 2.5555555555555556
 #### 3.12.3 商品圖片與對位
 
 - OM composition 基準：`657×486`。
-- 商品框：`x=201,y=566,w=798,h=591`。
+- 商品框：原始範圍 `x=201,y=566,w=798,h=591`。實際生效的小字欄位為 `small1`；有小字時維持原始範圍，無 `small1` 或僅包含空白時，以副標下緣 `459` 至 Canvas 底部 `1200` 的可用空間套用共用垂直置中公式，新範圍為 `x=201,y=534,w=798,h=591`，僅上移 `32px`，X／W／H 不變。
+- 無小字時 `scaling.maxBox` 同步由原始 `x=62,y=566,w=1075,h=591` 移至 `x=62,y=534,w=1075,h=591`；商品框與副標、Canvas 底部的間距皆為 `75px`。重新輸入 `small1` 後恢復原始位置，反覆切換不產生累積位移。
 - 等比映射比例：`1.2146118721461188`；映射尺寸約 `798×590.3013698630137 px`；水平偏移 `0`；垂直置中偏移約 `0.34931506849312655 px`。
 - 新增商品大小滑桿；沿用 OM 03／05 已驗證的控制項、動態最大比例、各版位獨立狀態及 Reset 邏輯。最大商品框為 `x=62,y=566,w=1075,h=591`；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
 
@@ -413,6 +414,7 @@ arrowOffsetX: 2.5555555555555556
 - Chrome 啟動檔：`Apple/OM/launch/啟動 08_Google_Pmax_1200x1200（Chrome）.command`，沿用 Port 4179；Git mode `100755`。
 - `node --check`、`zsh -n`、`test -x`、HTTP smoke test 與 `git diff --check` 通過。
 - Jamie Chrome Viewer 人工校稿：文字、Logo、定位、商品構圖及操作 PASS。
+- OM 08 無小字商品圖片垂直置中驗收（2026-12-21）：有／無／純空白小字、反覆切換、商品編輯器與大小／排列／旋轉／縮放、Workspace 暫存下載／重新匯入，以及 Preview／Export 實際輸出一致性均 PASS；Codex 自動化驗證亦 PASS。
 
 ### 3.13 09_CPAS_1080x1080 已完成規格
 
@@ -440,7 +442,8 @@ arrowOffsetX: 2.5555555555555556
 #### 3.13.3 商品圖片與對位
 
 - OM composition 基準：`657×486`。
-- 商品框：`x=208,y=540,w=664,h=493`。
+- 商品框：原始範圍 `x=208,y=540,w=664,h=493`。實際生效的小字欄位為 `small1`；有小字時維持原始範圍，無 `small1` 或僅包含空白時，以副標下緣 `444` 至 Canvas 底部 `1080` 的可用空間套用共用垂直置中公式，新範圍為 `x=208,y=515.5,w=664,h=493`，僅上移 `24.5px`，X／W／H 不變，保留小數精度。
+- 本版位無 `scaling.maxBox`，不新增；商品框與副標、Canvas 底部的間距皆為 `71.5px`。重新輸入 `small1` 後恢復原始位置，反覆切換不產生累積位移。
 - 等比映射比例：`1.0106544901065448`；映射尺寸約 `664×491.1780821917808 px`；水平偏移 `0`；垂直置中偏移約 `0.9109589041096058 px`。
 - 不新增商品大小滑桿；沿用 shared product composition editor、Renderer 與 layout engine，不經 BN `760×527` 中間映射。
 
@@ -466,7 +469,7 @@ BN 與 OM 共用同一套 `Apple/shared/js/product-composition-editor.js`，不�
 6. `product-composition-renderer.js` 的 validation、mapping 與繪製中心。
 7. `layout-engine.js` 至正式 Renderer 的 compositionSize 傳遞。
 
-適用版位的有效商品範圍由 `layout-engine.js` 的 `resolveProductImageGeometry()` 解析。空字串及僅包含空白的 `small1` 均視為無小字，依 descriptor 的 `topY`／`bottomY` 與原始商品框高度套用剩餘可用空間垂直置中公式；有小字時回傳原始商品框。此解析不覆寫 descriptor、不累積位移；OM 03／OM 06 的 `scaling.maxBox` 會跟隨相同 Y 軸位移。BN 03 的 `small2` 差異不在本次修改範圍。
+適用版位的有效商品範圍由 `layout-engine.js` 的 `resolveProductImageGeometry()` 解析。空字串及僅包含空白的 `small1` 均視為無小字，依 descriptor 的 `topY`／`bottomY` 與原始商品框高度套用剩餘可用空間垂直置中公式；有小字時回傳原始商品框。此解析不覆寫 descriptor、不累積位移；OM 03／OM 06／OM 08 的 `scaling.maxBox` 會跟隨相同 Y 軸位移，OM 09 無 `scaling.maxBox`。OM 08／OM 09 為依實際版面構成核准新增的正方形版位；適用條件不以 Canvas 長寬比例作為唯一判斷依據。OM 08／OM 09 本次採 Canvas 底部作為可用空間下緣，不代表其他無 CTA 版位必須使用相同邊界。BN 03 的 `small2` 差異不在本次修改範圍。
 
 ### 4.1 Root Cause 與修正
 
