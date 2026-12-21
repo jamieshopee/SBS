@@ -108,6 +108,10 @@ Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`。�
 
 取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；本次不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`。
 
+#### 商品圖片編輯器標題文案 UI Copy Improvement（2026-12-21）
+
+Apple-BN 與 Apple-OM 共用商品圖片編輯器；左上角可見標題由「商品圖片編輯器」改為「商品圖片編輯」。本次僅修改 `Apple/shared/js/product-composition-editor.js` 的 `h2` 標題文字；`aria-label`、CSS、元件名稱、變數、函式及所有功能邏輯維持不變，不代表元件正式名稱變更。Code Diff Stat：1 file changed，1 insertion、1 deletion。Code Diff Review、`node --check`、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`da57ab18b99863584b44d472cfc2a512863885d8`；message：`refactor(apple): simplify product editor title`；parent：`66ac01f95750fd8ca7d77acbeea25706965823bd`。
+
 適用版位的商品範圍由共用 Renderer 依目前 `small1` 內容解析：空字串及僅包含空白均視為無小字，依「新 Y＝（可用空間上緣 Y＋可用空間下緣 Y－原始商品框高度）÷ 2」重新計算 Y；有小字時使用 descriptor 原始商品範圍。此規則適用 BN 01、BN 03、BN 04；僅改變 Y，X／W／H、商品構圖、智慧置入及其他版位行為不變。
 
 ### 4.4 Excel、JSON、Export

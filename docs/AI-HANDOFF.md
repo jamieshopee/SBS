@@ -6,7 +6,7 @@ SBS 已完成 Apple - 曝光資源 BN 六個版位、正式控制台、獨立 Vi
 
 Apple - OM 01–09 Renderer、首頁入口、九個版位控制台串聯、Excel 工單匯入、Workspace JSON 暫存／還原及完整專案 ZIP 均完成 Jamie 人工驗收。OM 控制台沿用 BN UI shell；BN／OM 共用輸出策略已接入，正式下載入口仍僅為完整專案 ZIP。
 
-目前 HEAD：`b47c47f272d8d48092003e8b8062c9353a0d636a`。最新 Code Commit：`refactor(apple): remove redundant product editor close button`；Parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`。本次 UI／UX Improvement 移除商品圖片編輯器右上角 X，保留右下角「取消」與「確認」；本階段文件更新尚待建立 Docs Commit。
+目前 HEAD：`da57ab18b99863584b44d472cfc2a512863885d8`。最新 Code Commit：`refactor(apple): simplify product editor title`；Parent：`66ac01f95750fd8ca7d77acbeea25706965823bd`。本次 UI Copy Improvement 將商品圖片編輯器左上角可見標題由「商品圖片編輯器」改為「商品圖片編輯」；本階段文件更新尚待建立 Docs Commit。
 
 開始新對話或新工作前，依序閱讀：
 
@@ -154,3 +154,11 @@ OM 01–09 Renderer、控制台串聯、Excel 工單匯入、Workspace JSON 及�
 - 實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 均 PASS。
 - Jamie Manual Validation（2026-12-21）全部 PASS：BN／OM X 移除、Undo／Redo 靠右、取消／確認、ESC／背景點擊、商品圖片基本編輯操作及其他 Modal 影響檢查。
 - Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`；parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`；2 files changed，2 deletions。Docs Commit：尚待建立。
+
+## 商品圖片編輯器標題文案微調（2026-12-21）
+
+- Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`；左上角可見標題由「商品圖片編輯器」改為「商品圖片編輯」。本次僅修改 `h2` 標題文字，不代表元件正式名稱變更。
+- `aria-label`、CSS、元件名稱、變數、函式及所有功能邏輯維持不變；不涉及其他介面文案、Architecture、Workspace Schema、Renderer、商品圖片智慧置入規則或其他功能。
+- 實際修改檔案為 `Apple/shared/js/product-composition-editor.js`；Code Diff Stat：1 file changed，1 insertion、1 deletion。Code Diff Review、`node --check`、`git diff --check` 均 PASS。
+- Jamie Manual Validation（2026-12-21）全部 PASS：Apple-BN／Apple-OM 左上角標題、字級／字重／顏色／位置及其他介面維持不變。
+- Code Commit：`da57ab18b99863584b44d472cfc2a512863885d8`；message：`refactor(apple): simplify product editor title`；parent：`66ac01f95750fd8ca7d77acbeea25706965823bd`；1 file changed，1 insertion、1 deletion。Docs Commit：尚待建立。

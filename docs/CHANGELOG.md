@@ -10,6 +10,14 @@
 - Jamie Manual Validation（2026-12-21）全部 PASS：Apple-BN／Apple-OM X 移除、Undo／Redo 靠右排列、取消／確認、ESC／背景點擊、商品圖片基本編輯操作及其他 Modal 不受影響。
 - Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`；parent：`e5c78b101a2d7cfadb1c0bbb7b89c3911562bdd5`；2 files changed，2 deletions。Docs Commit：尚待建立。
 
+## Apple BN／OM 商品圖片編輯器標題文案微調（2026-12-21）
+
+- Apple-BN 與 Apple-OM 共用 `Apple/shared/js/product-composition-editor.js`；左上角可見標題由「商品圖片編輯器」改為「商品圖片編輯」。本次僅修改 `h2` 標題文字，不代表元件正式名稱變更。
+- `aria-label`、CSS、元件名稱、變數、函式及所有功能邏輯維持不變；不涉及其他介面文案、Architecture、Workspace Schema、Renderer、商品圖片智慧置入規則或其他功能。
+- 實際修改檔案為 `Apple/shared/js/product-composition-editor.js`；Code Diff Stat：1 file changed，1 insertion、1 deletion。Code Diff Review、`node --check`、`git diff --check` 均 PASS。
+- Jamie Manual Validation（2026-12-21）全部 PASS：Apple-BN／Apple-OM 左上角標題、字級／字重／顏色／位置及其他介面維持不變。
+- Code Commit：`da57ab18b99863584b44d472cfc2a512863885d8`；message：`refactor(apple): simplify product editor title`；parent：`66ac01f95750fd8ca7d77acbeea25706965823bd`；1 file changed，1 insertion、1 deletion。Docs Commit：尚待建立。
+
 ## Apple OM 08／OM 09 無小字時商品圖片垂直置中
 
 - 將 `08_Google_Pmax_1200x1200` 與 `09_CPAS_1080x1080` 納入無小字時商品圖片於剩餘可用空間垂直置中功能；適用版位總數由六個增加為八個：BN 01、BN 03、BN 04、OM 02、OM 03、OM 06、OM 08、OM 09。兩個版位皆為依實際版面構成核准新增的正方形版位，不代表其他正方形或無 CTA 版位自動啟用。

@@ -465,6 +465,10 @@ Apple-BN 與 Apple-OM 共用商品圖片編輯器；已移除右上角 X 關閉�
 
 取消、確認、draft、history stack、ESC、背景點擊及所有商品圖片編輯功能維持不變；本次不涉及 Architecture、Workspace schema、Renderer、商品圖片智慧置入規則或其他功能。實際 Code Diff 僅移除 X DOM 與 `.sbs-editor-close` CSS，共兩份檔案、兩行刪除。Code Diff Review、`node --check`、靜態 Regression assertions、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`b47c47f272d8d48092003e8b8062c9353a0d636a`；message：`refactor(apple): remove redundant product editor close button`。
 
+#### 商品圖片編輯器標題文案 UI Copy Improvement（2026-12-21）
+
+Apple-BN 與 Apple-OM 共用商品圖片編輯器；左上角可見標題由「商品圖片編輯器」改為「商品圖片編輯」。本次僅修改 `Apple/shared/js/product-composition-editor.js` 的 `h2` 標題文字；`aria-label`、CSS、元件名稱、變數、函式及所有功能邏輯維持不變，不代表元件正式名稱變更。Code Diff Stat：1 file changed，1 insertion、1 deletion。Code Diff Review、`node --check`、`git diff --check` 與 Jamie Manual Validation（2026-12-21）均 PASS。Code Commit：`da57ab18b99863584b44d472cfc2a512863885d8`；message：`refactor(apple): simplify product editor title`；parent：`66ac01f95750fd8ca7d77acbeea25706965823bd`。
+
 `normalizeCompositionSize()` 驗證呼叫端尺寸。有效尺寸由 editor 傳入：
 
 1. editor Canvas 與 overlay Canvas 實際尺寸。
